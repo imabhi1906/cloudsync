@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Basic meta tags for character encoding and responsive viewport -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSync Login</title>
+    <!-- Link to external CSS file for styling -->
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- Main overlay container for the login interface -->
+    <div class="overlay">
+        <!-- Welcome message -->
+        <h1 class="welcome-text">Welcome to CloudSync</h1>
+        <!-- Google sign-in button with logo -->
+        <button class="google-btn" id="authorizeButton">
+            <img src="./assets/download.png" alt="Google Logo" class="google-logo">
+            <span>Continue with Google</span>
+        </button>
+    </div>
+
+    <script>
+        // Import Electron's IPC renderer for inter-process communication
+        const { ipcRenderer } = require('electron');
+
+        // Initialize the page when DOM content is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get reference to the authorize button
+            const authorizeButton = document.getElementById('authorizeButton');
+
+            // Add click event listener to handle Google authentication
+            authorizeButton.addEventListener('click', () => {
+                // Send authorization request to main process
+                ipcRenderer.send('authorize');
+            });
+        });
+    </script>
+
+    <script src="drive.js"></script>
+</body>
+
+</html>

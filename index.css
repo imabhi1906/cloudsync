@@ -1,0 +1,73 @@
+/* Full Page with Background Image */
+body {
+    background: url('./assets/Logo.png') no-repeat center center/cover;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* Dark Overlay */
+.overlay {
+    text-align: center;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 28.5px;
+    border-radius: 12px;
+    animation: fadeInOverlay 1s ease-in-out;
+    margin-top: 100px;
+}
+
+/* Welcome Text Animation */
+.welcome-text {
+    font-size: 25.66px;
+    margin-bottom: 21.38px;
+    opacity: 0;
+    animation: fadeIn 1.5s ease forwards;
+}
+
+/* Google Sign-In Button */
+.google-btn {
+    display: flex;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 7.92px 15.84px;
+    font-size: 12.67px;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+    gap: 7.92px;
+    opacity: 0;
+    animation: fadeIn 2s ease forwards;
+    animation-delay: 0.5s;
+}
+
+/* Google Logo inside button */
+.google-logo {
+    width: 15.84px;
+    height: 15.84px;
+}
+
+/* Fade In Keyframes */
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Overlay Fade In Keyframes */
+@keyframes fadeInOverlay {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

@@ -1,0 +1,1683 @@
+/* ===== RESET AND BASE STYLES ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.85em;
+}
+
+/* ===== CSS VARIABLES AND THEMES ===== */
+:root {
+    /* Base Colors */
+    --primary: #4361ee;
+    --primary-dark: #3a56d4;
+    --secondary: #4cc9f0;
+    --bg-dark: #ffffff;
+    --bg-darker: #f8f9fa;
+    --bg-light: #ffffff;
+    --text: #1a1a1a;
+    --text-light: #666666;
+    --border: rgba(0, 0, 0, 0.1);
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    --danger: #ef233c;
+    --success: #2ecc71;
+    --glass: rgba(255, 255, 255, 0.9);
+
+    /* Transitions */
+    --transition-fast: 0.2s ease;
+    --transition-medium: 0.3s ease;
+    --transition-slow: 0.5s ease;
+
+    /* Light Theme */
+    --primary-color: var(--primary);
+    --primary-hover: var(--primary-dark);
+    --secondary-color: var(--secondary);
+    --background-color: #ffffff;
+    --card-background: #ffffff;
+    --border-color: #e9ecef;
+    --text-primary: #1a1a1a;
+    --text-secondary: #666666;
+    --success-color: var(--success);
+    --error-color: var(--danger);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.05);
+    --accent-color: var(--primary);
+    --accent-hover: var(--primary-dark);
+    --text-highlight: var(--primary);
+    --card-hover: #f8f9fa;
+
+    /* Modern macOS-like styles */
+    --mac-bg: #f5f5f7;
+    --mac-border: #e0e0e0;
+    --mac-hover: #e8e8e8;
+    --mac-active: #d1d1d1;
+    --mac-text: #1d1d1f;
+    --mac-secondary-text: #86868b;
+    --mac-blue: #0071e3;
+    --mac-shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* ===== DARK THEME ===== */
+[data-theme="dark"] {
+    --primary-color: var(--primary);
+    --primary-hover: var(--primary-dark);
+    --secondary-color: var(--secondary);
+    --background-color: #0f172a;
+    --card-background: #1e293b;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --success-color: var(--success);
+    --error-color: var(--danger);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+    --accent-color: var(--primary);
+    --accent-hover: var(--primary-dark);
+    --text-highlight: var(--secondary);
+    --card-hover: #0c1424;
+
+    /* Modern macOS-like styles */
+    --mac-bg: #1d1d1f;
+    --mac-border: #2d2d2f;
+    --mac-hover: #2d2d2f;
+    --mac-active: #3d3d3f;
+    --mac-text: #f5f5f7;
+    --mac-secondary-text: #86868b;
+    --mac-blue: #0a84ff;
+    --mac-shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* ===== BODY STYLES ===== */
+body {
+    background-color: var(--mac-bg);
+    color: var(--mac-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color var(--transition-medium), color var(--transition-medium);
+}
+
+/* ===== THEME TOGGLE ===== */
+.theme-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px var(--mac-shadow);
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1) rotate(15deg);
+}
+
+.theme-toggle i {
+    font-size: 1.275rem;
+}
+
+/* ===== NAVIGATION BAR ===== */
+.navbar {
+    background-color: var(--mac-bg);
+    border-bottom: 1px solid var(--mac-border);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.navbar:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.nav-left h1 {
+    font-size: 1.275rem;
+    font-weight: 500;
+    margin: 0;
+    color: var(--mac-text);
+}
+
+.nav-right {
+    display: flex;
+    gap: 10px;
+}
+
+/* ===== MAIN CONTENT LAYOUT ===== */
+.main-content {
+    max-width: 100%;
+    margin: 10px;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    height: calc(100vh - 100px);
+    gap: 10px;
+    width: 100%;
+}
+
+/* ===== DRIVE SECTION ===== */
+.drive-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    transition: var(--transition-medium);
+    margin: 0;
+    padding: 20px;
+    border-right: none;
+}
+
+.drive-section .file-list-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--mac-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.drive-section .file-list-header h2 {
+    font-size: 1.02rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.drive-section .view-options {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.drive-section .view-mode-btn {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: var(--transition-fast);
+    font-size: 0.7rem;
+}
+
+.drive-section .view-mode-btn:hover {
+    background: var(--card-hover);
+    color: var(--text-primary);
+}
+
+.drive-section .view-mode-btn.active {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+}
+
+.drive-section .file-list {
+    background-color: var(--mac-bg);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--mac-shadow);
+    overflow: hidden;
+}
+
+.drive-section .file-list:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.drive-section #fileList {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.drive-section .file-item {
+    background-color: var(--mac-bg);
+    border-radius: 7px;
+    padding: 10px;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.drive-section .file-item:hover {
+    background-color: var(--mac-hover);
+    transform: translateY(-2px);
+}
+
+.drive-section .file-item .file-icon {
+    font-size: 2.125rem;
+    margin-bottom: 7px;
+    color: var(--mac-blue);
+}
+
+.drive-section .file-item .file-name {
+    font-size: 0.765rem;
+    color: var(--mac-text);
+    word-break: break-word;
+    margin-top: 7px;
+}
+
+.drive-section .file-item .file-thumbnail {
+    width: 100%;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.drive-section .file-item .file-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.drive-section .file-item .file-thumbnail i {
+    font-size: 2.125rem;
+    color: var(--mac-blue);
+}
+
+.drive-section .file-item .file-actions {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.drive-section .file-item:hover .file-actions {
+    opacity: 1;
+}
+
+.drive-section .file-item .file-actions a {
+    color: var(--mac-secondary-text);
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.drive-section .file-item .file-actions a:hover {
+    background-color: var(--mac-hover);
+    color: var(--mac-text);
+}
+
+/* ===== LOCAL SECTION ===== */
+.local-section {
+    flex: 0 0 70%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 70%;
+    max-width: 70%;
+    transition: var(--transition-medium);
+    margin: 0;
+    padding: 0;
+}
+
+.local-section .file-list {
+    background-color: var(--mac-bg);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--mac-shadow);
+    overflow: hidden;
+}
+
+.local-section .file-list:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.local-section #localFileList {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.local-section .file-item {
+    background-color: var(--mac-bg);
+    border-radius: 7px;
+    padding: 10px;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.local-section .file-item:hover {
+    background-color: var(--mac-hover);
+    transform: translateY(-2px);
+}
+
+.local-section .file-item .file-icon {
+    font-size: 2.125rem;
+    margin-bottom: 7px;
+    color: var(--mac-blue);
+}
+
+.local-section .file-item .file-name {
+    font-size: 0.765rem;
+    color: var(--mac-text);
+    word-break: break-word;
+    margin-top: 7px;
+}
+
+.local-section .file-item .file-thumbnail {
+    width: 100%;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.local-section .file-item .file-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.local-section .file-item .file-thumbnail i {
+    font-size: 2.125rem;
+    color: var(--mac-blue);
+}
+
+.local-section .file-item .file-actions {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.local-section .file-item:hover .file-actions {
+    opacity: 1;
+}
+
+.local-section .file-item .file-actions a {
+    color: var(--mac-secondary-text);
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.local-section .file-item .file-actions a:hover {
+    background-color: var(--mac-hover);
+    color: var(--mac-text);
+}
+
+/* ===== SHARED DRIVE AND LOCAL STYLES ===== */
+.drive-section,
+.local-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    transition: var(--transition-medium);
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 768px) {
+    .drive-section,
+    .local-section {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+}
+
+/* ===== UPLOAD SECTION ===== */
+.upload-section {
+    background-color: var(--mac-bg);
+    border: 2px dashed var(--mac-border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.upload-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.select-folder-btn,
+.select-files-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: var(--transition-fast);
+    background: var(--accent-color);
+    color: white;
+}
+
+.select-folder-btn:hover,
+.select-files-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.select-folder-btn i,
+.select-files-btn i {
+    font-size: 1rem;
+}
+
+#result {
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* ===== FILE LIST SECTION ===== */
+.file-list {
+    background-color: var(--mac-bg);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--mac-shadow);
+    overflow: hidden;
+}
+
+.file-list:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* File List Content */
+#fileList,
+#localFileList {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--glass);
+    border-radius: 4px;
+    transition: var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+}
+
+/* ===== BUTTON STYLES ===== */
+button {
+    background-color: var(--mac-bg);
+    border: 1px solid var(--mac-border);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 0.765rem;
+    color: var(--mac-text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+button:hover {
+    background-color: var(--mac-hover);
+}
+
+button:active {
+    background-color: var(--mac-active);
+}
+
+.view-drive-btn {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.view-drive-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.logout-btn {
+    background-color: var(--error-color);
+    color: white;
+}
+
+.logout-btn:hover {
+    background-color: #d32f2f;
+}
+
+.refresh-btn {
+    background-color: var(--success-color);
+    color: white;
+    padding: 0.34rem 0.68rem;
+    font-size: 0.544rem;
+    height: 1.53rem;
+}
+
+.refresh-btn:hover {
+    background-color: #2e7d32;
+}
+
+/* ===== VIEW OPTIONS ===== */
+.view-options {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.view-mode-btn {
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: var(--transition-fast);
+    font-size: 0.765rem;
+}
+
+.view-mode-btn:hover {
+    background: var(--card-hover);
+    color: var(--text-primary);
+}
+
+.view-mode-btn.active {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+}
+
+/* ===== FILE LIST VIEWS ===== */
+.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+}
+
+.grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+    gap: 14px;
+    padding: 20px;
+}
+
+/* ===== FILE ITEMS ===== */
+.file-item {
+    background-color: var(--mac-bg);
+    border-radius: 7px;
+    padding: 10px;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.file-item:hover {
+    background-color: var(--mac-hover);
+    transform: translateY(-2px);
+}
+
+.grid-view .file-item {
+    flex-direction: column;
+    height: auto;
+    min-height: 6rem;
+    padding: 0.5rem;
+    text-align: center;
+}
+
+/* ===== FILE ICONS AND THUMBNAILS ===== */
+.file-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    color: var(--accent-color);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    transition: var(--transition-fast);
+    background: var(--card-background);
+    border-radius: 6px;
+    padding: 5px;
+}
+
+.grid-view .file-icon {
+    width: 30.6px;
+    height: 30.6px;
+    margin: 0 auto 10px;
+    font-size: 1.02rem;
+    flex-shrink: 0;
+    position: static;
+    transform: none;
+}
+
+/* ===== FILE NAMES ===== */
+.file-name {
+    flex: 2;
+    color: var(--text-primary);
+    white-space: normal;
+    word-break: break-word;
+    overflow: visible;
+    text-overflow: unset;
+    min-width: 200px;
+    padding-right: 16px;
+    font-size: 0.782rem;
+}
+
+.grid-view .file-name {
+    width: 100%;
+    text-align: center;
+    padding: 0.25rem 0;
+    margin-bottom: 0.25rem;
+    white-space: normal;
+    word-break: break-word;
+    font-size: 0.8rem;
+}
+
+/* ===== FILE ACTIONS ===== */
+.file-actions {
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    transition: var(--transition-fast);
+}
+
+.file-item:hover .file-actions {
+    opacity: 1;
+}
+
+.file-actions a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: var(--transition-fast);
+    font-size: 0.8rem;
+}
+
+.file-actions a:hover {
+    color: var(--accent-color);
+    background: var(--glass);
+}
+
+/* ===== FOLDER SPECIFIC STYLES ===== */
+.file-item.folder .file-icon {
+    color: #1a73e8;
+}
+
+/* ===== RESPONSIVE ADJUSTMENTS ===== */
+@media (max-width: 1024px) {
+    .main-content {
+        padding: 0 1rem;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin: 10px;
+        padding: 0;
+        gap: 10px;
+    }
+
+    .navbar {
+        padding: 7px 14px;
+    }
+
+    .nav-left h1 {
+        font-size: 1.0625rem;
+    }
+
+    .upload-section,
+    .file-list {
+        padding: 10px;
+    }
+
+    .grid-view {
+        grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+        gap: 10px;
+        padding: 14px;
+    }
+    
+    .file-item {
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+    .grid-view .file-item {
+        min-height: 5rem;
+        padding: 0.5rem;
+    }
+
+    .file-icon {
+        margin-right: 10px;
+        padding: 5px;
+    }
+
+    .file-name {
+        padding-right: 10px;
+    }
+
+    .theme-toggle {
+        width: 2.125rem;
+        height: 2.125rem;
+        bottom: 1.275rem;
+        right: 1.275rem;
+    }
+
+    .theme-toggle i {
+        font-size: 1.275rem;
+    }
+
+    button {
+        padding: 5px 10px;
+        font-size: 0.68rem;
+    }
+
+    .view-mode-btn {
+        width: 1.7rem;
+        height: 1.7rem;
+        font-size: 0.765rem;
+    }
+
+    .grid-view .file-icon {
+        width: 30.6px;
+        height: 30.6px;
+        font-size: 1.02rem;
+    }
+}
+
+/* ===== SUCCESS AND ERROR MESSAGES ===== */
+.success-message,
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    margin: 8px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    animation: slideInDown 0.3s ease;
+}
+
+.success-message {
+    background: rgba(46, 204, 113, 0.1);
+    color: #2ecc71;
+    border-left: 4px solid #2ecc71;
+}
+
+.error-message {
+    background: rgba(231, 76, 60, 0.1);
+    color: #e74c3c;
+    border-left: 4px solid #e74c3c;
+}
+
+.success-message i,
+.error-message i {
+    font-size: 1rem;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== DRIVE ACTIONS ===== */
+.drive-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+/* ===== BREADCRUMB NAVIGATION ===== */
+.breadcrumb {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--mac-border);
+    font-size: 0.765rem;
+    color: var(--mac-secondary-text);
+}
+
+.breadcrumb-text {
+    color: var(--secondary-color);
+    font-weight: 500;
+}
+
+.breadcrumb-item {
+    color: var(--mac-blue);
+    cursor: pointer;
+}
+
+.breadcrumb-item:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-separator {
+    margin: 0 7px;
+    color: var(--mac-secondary-text);
+}
+
+/* ===== FOLDER ITEMS ===== */
+.folder-name {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+    color: #4285f4;
+    transition: color 0.2s;
+}
+
+.folder-name:hover {
+    color: #3367d6;
+    text-decoration: underline;
+}
+
+.folder-icon {
+    font-style: normal;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== LOADING ANIMATION ===== */
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+}
+
+.loading {
+    animation: pulse 1.5s infinite;
+}
+
+/* ===== SECTION HEADERS ===== */
+.file-list-header {
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.file-list-header h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ===== MACOS-LIKE FILE MANAGER STYLES ===== */
+.file-manager {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--card-background);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+/* ===== TOOLBAR ===== */
+.toolbar {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: var(--card-background);
+    border-bottom: 1px solid var(--border-color);
+    gap: 16px;
+}
+
+.path-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.back-btn,
+.forward-btn {
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: var(--transition-fast);
+}
+
+.back-btn:hover,
+.forward-btn:hover {
+    background: var(--card-hover);
+    color: var(--text-primary);
+}
+
+.path-display {
+    flex: 1;
+    padding: 4px 8px;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.view-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 4px 8px;
+    width: 170px;
+}
+
+.search-bar i {
+    color: var(--text-secondary);
+    margin-right: 8px;
+}
+
+.search-bar input {
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    width: 100%;
+    outline: none;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    width: 200px;
+    background-color: var(--secondary-bg);
+    border-right: 1px solid var(--border-color);
+    padding: 20px 0;
+    overflow-y: auto;
+}
+
+.sidebar-section {
+    margin-bottom: 20px;
+}
+
+.sidebar-header {
+    padding: 0 15px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    color: var(--text-color);
+    font-size: 12px;
+}
+
+.sidebar-item:hover {
+    background-color: var(--hover-bg);
+}
+
+.sidebar-item.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.sidebar-item i {
+    margin-right: 8px;
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+}
+
+[data-theme="dark"] .sidebar {
+    background-color: #2d2d2d;
+    border-right-color: #3d3d3d;
+}
+
+[data-theme="dark"] .sidebar-item:hover {
+    background-color: #3d3d3d;
+}
+
+/* Update animation for horizontal layout */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.nav-item {
+    animation: slideIn 0.3s ease forwards;
+}
+
+.nav-item:nth-child(1) { animation-delay: 0.1s; }
+.nav-item:nth-child(2) { animation-delay: 0.2s; }
+.nav-item:nth-child(3) { animation-delay: 0.3s; }
+.nav-item:nth-child(4) { animation-delay: 0.4s; }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .favorites-nav {
+        gap: 4px;
+        padding: 4px 0;
+    }
+
+    .nav-item {
+        padding: 8px;
+        font-size: 0.8rem;
+        min-width: 100px;
+        max-width: 140px;
+    }
+
+    .nav-item i {
+        margin-right: 4px;
+        font-size: 0.85rem;
+    }
+}
+
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.file-list-header {
+    display: flex;
+    padding: 8px 16px;
+    background: var(--card-background);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.header-item {
+    padding: 0 8px;
+}
+
+.header-item.name {
+    flex: 2;
+}
+
+.header-item.date,
+.header-item.size,
+.header-item.kind {
+    flex: 1;
+}
+
+#localFileList {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: var(--transition-fast);
+    cursor: pointer;
+}
+
+.file-item:hover {
+    background: var(--card-hover);
+}
+
+.file-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    color: var(--accent-color);
+}
+
+.file-name {
+    flex: 2;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-date {
+    font-size: 0.69rem;
+    color: var(--text-secondary);
+    min-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-size {
+    font-size: 0.782rem;
+    color: var(--text-secondary);
+    min-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-kind {
+    font-size: 0.69rem;
+    color: var(--text-secondary);
+    min-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-actions {
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: var(--transition-fast);
+}
+
+.file-item:hover .file-actions {
+    opacity: 1;
+}
+
+.context-menu {
+    position: fixed;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: var(--shadow-lg);
+    padding: 4px 0;
+    min-width: 170px;
+    z-index: 1000;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.2s ease;
+}
+
+.context-menu-item {
+    display: flex;
+    align-items: center;
+    padding: 7px 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    font-size: 0.7225rem;
+    gap: 7px;
+    position: relative;
+}
+
+.context-menu-item:hover {
+    background: var(--card-hover);
+    color: var(--accent-color);
+}
+
+.context-menu-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.context-menu-item i {
+    width: 16px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.context-menu-item.has-submenu {
+    justify-content: space-between;
+}
+
+.context-menu-item.has-submenu i.fa-chevron-right {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.context-submenu {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: var(--shadow-lg);
+    min-width: 160px;
+    display: none;
+    backdrop-filter: blur(8px);
+}
+
+.context-menu-item.has-submenu:hover .context-submenu {
+    display: block;
+    animation: slideIn 0.2s ease;
+}
+
+.context-submenu .context-menu-item {
+    padding: 8px 12px;
+}
+
+.context-submenu .context-menu-item:hover {
+    background: var(--card-hover);
+    color: var(--accent-color);
+}
+
+/* Add animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.loading,
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .file-manager {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+
+    .search-bar {
+        width: 100%;
+        margin-top: 8px;
+    }
+}
+
+.file-kind {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    min-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Drag and Drop Styles */
+.drag-over {
+    background: var(--card-hover);
+    border: 2px dashed var(--accent-color);
+    position: relative;
+    animation: pulse 1.5s infinite;
+}
+
+.drag-over::after {
+    content: 'Drop files here';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--accent-color);
+    font-size: 1.2rem;
+    font-weight: 500;
+    pointer-events: none;
+    z-index: 1000;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.file-item {
+    cursor: move;
+    user-select: none;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.file-item.dragging {
+    opacity: 0.5;
+    background: var(--card-hover);
+    transform: scale(0.95);
+    box-shadow: var(--shadow-lg);
+}
+
+.file-item:hover {
+    background: var(--card-hover);
+    transform: translateY(-2px);
+}
+
+/* Add transition for smooth drag and drop effects */
+.drive-section,
+.local-section,
+.upload-section,
+.file-list {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    position: relative;
+}
+
+/* Add pulse animation for drag over effect */
+@keyframes pulse {
+    0% {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 rgba(var(--accent-color-rgb), 0.4);
+    }
+    50% {
+        border-color: var(--accent-hover);
+        box-shadow: 0 0 20px rgba(var(--accent-color-rgb), 0.6);
+    }
+    100% {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 rgba(var(--accent-color-rgb), 0.4);
+    }
+}
+
+/* Dialog Styles */
+.dialog-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.dialog-content {
+    background-color: var(--background-primary);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    width: 340px;
+    max-width: 90%;
+    overflow: hidden;
+    animation: dialogFadeIn 0.2s ease;
+}
+
+@keyframes dialogFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dialog-header h3 {
+    margin: 0;
+    font-size: 0.935rem;
+    color: var(--text-primary);
+}
+
+.dialog-header .close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.dialog-header .close-btn:hover {
+    background-color: var(--hover-color);
+}
+
+.dialog-body {
+    padding: 17px;
+}
+
+.dialog-body input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--background-secondary);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    transition: border-color 0.2s;
+}
+
+.dialog-body input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    padding: 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.dialog-footer button {
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 0.765rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.dialog-footer .cancel-btn {
+    background-color: var(--background-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.dialog-footer .cancel-btn:hover {
+    background-color: var(--hover-color);
+}
+
+.dialog-footer .create-btn {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+}
+
+.dialog-footer .create-btn:hover {
+    background-color: var(--accent-hover);
+}
+
+.dialog-footer .create-btn:disabled {
+    background-color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+/* ===== UPLOAD PROGRESS ===== */
+.upload-progress {
+    background-color: var(--mac-bg);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px var(--mac-shadow);
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.progress-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--mac-text);
+}
+
+.progress-bar {
+    height: 5px;
+    background-color: var(--mac-border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--mac-blue);
+    transition: width 0.3s ease;
+}
+
+.progress-details {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 7px;
+    font-size: 0.765rem;
+    color: var(--mac-secondary-text);
+}
+
+/* ===== NOTIFICATION STYLES ===== */
+.notification {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background-color: var(--mac-bg);
+    border-radius: 8px;
+    padding: 10px 20px;
+    box-shadow: 0 4px 12px var(--mac-shadow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.3s ease;
+    z-index: 1000;
+}
+
+.notification.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.notification.success {
+    border-left: 4px solid #34c759;
+}
+
+.notification.error {
+    border-left: 4px solid #ff3b30;
+}
+
+.notification i {
+    font-size: 1.2rem;
+}
+
+.notification.success i {
+    color: var(--success-color);
+}
+
+.notification.error i {
+    color: var(--error-color);
+}
+
+.notification span {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .notification {
+    background: var(--card-background);
+    border-color: var(--accent-color);
+} 

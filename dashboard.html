@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Basic meta tags and title -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudSync Dashboard</title>
+  <!-- Link to external CSS files and Font Awesome for icons -->
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+  <!-- Navigation bar with app title and action buttons -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <h1>Cloud-Sync</h1>
+    </div>
+    <div class="nav-right">
+      <!-- Button to open Google Drive in browser -->
+      <button class="view-drive-btn" onclick="window.location.href='drive.html'">
+        <i class="fas fa-cloud"></i>
+        <span>View Drive</span>
+      </button>
+      <!-- Logout button -->
+      <button id="logoutButton" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <!-- Sidebar with Quick Access -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <h3>Quick Access</h3>
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search files..." id="localSearch" onkeyup="searchFiles(this.value)">
+        </div>
+        <nav class="favorites-nav">
+          <a href="#" class="nav-item active" data-path="/" onclick="navigateLocalFolder('/')">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+          </a>
+          <a href="#" class="nav-item" data-path="/Desktop" onclick="navigateLocalFolder('/Desktop')">
+            <i class="fas fa-desktop"></i>
+            <span>Desktop</span>
+          </a>
+          <a href="#" class="nav-item" data-path="/Downloads" onclick="navigateLocalFolder('/Downloads')">
+            <i class="fas fa-download"></i>
+            <span>Downloads</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="content-area">
+      <div class="view-controls">
+        <button class="view-mode-btn active" data-view="list" onclick="changeView('list')" title="List View">
+          <i class="fas fa-list"></i>
+        </button>
+        <button class="view-mode-btn" data-view="grid" onclick="changeView('grid')" title="Grid View">
+          <i class="fas fa-th-large"></i>
+        </button>
+        <button class="view-mode-btn" data-view="column" onclick="changeView('column')" title="Column View">
+          <i class="fas fa-columns"></i>
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="path-bar">
+          <button class="back-btn" onclick="goBack()" title="Back">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="forward-btn" onclick="goForward()" title="Forward">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="path-display" id="localPath"></div>
+        </div>
+      </div>
+
+      <div class="file-list-header">
+        <div class="header-item name">Name</div>
+        <div class="header-item date">Date Modified</div>
+        <div class="header-item size">Size</div>
+        <div class="header-item kind">Kind</div>
+      </div>
+      <div id="localFileList" class="list-view"></div>
+    </div>
+  </div>
+
+  <!-- Theme toggle button -->
+  <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <!-- New Folder Dialog -->
+  <div id="newFolderDialog" class="dialog-overlay">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3>New Folder</h3>
+        <button class="close-btn" onclick="closeNewFolderDialog()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <input type="text" id="folderNameInput" placeholder="Enter folder name" autofocus>
+      </div>
+      <div class="dialog-footer">
+        <button class="cancel-btn" onclick="closeNewFolderDialog()">Cancel</button>
+        <button class="create-btn" onclick="createFolderFromDialog()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Progress -->
+  <div id="uploadProgress" class="upload-progress" style="display: none;">
+    <div class="progress-header">
+      <div class="progress-title">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <span>Uploading to Drive</span>
+      </div>
+      <div class="progress-controls">
+        <span class="progress-percentage">0%</span>
+        <button class="cancel-upload-btn" onclick="cancelUpload()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="progress-details">
+      <span class="file-name">filename.ext</span>
+      <span class="file-size">0 MB</span>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Dialog -->
+  <div id="deleteConfirmDialog" class="dialog-overlay">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3>Delete Item</h3>
+        <button class="close-btn" onclick="closeDeleteDialog()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+        <div class="delete-item-info">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span id="deleteItemName"></span>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button class="cancel-btn" onclick="closeDeleteDialog()">Cancel</button>
+        <button class="delete-btn" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let currentLocalPath = process.env.HOME;
+    let currentLocalViewMode = 'list';
+    let navigationHistory = [];
+    let currentHistoryIndex = -1;
+
+    // Search functionality
+    let searchTimeout;
+    let searchResults = [];
+
+    // Context menu functionality
+    let selectedItems = new Set();
+    let clipboardItems = new Set();
+    let currentContextMenu = null;
+
+    // Add these variables at the top with other global variables
+    let itemToDelete = null;
+
+    // Function to get file size in human-readable format
+    function getFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Function to format date
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleString();
+    }
+
+    // Function to get file kind based on extension
+    function getFileKind(filename) {
+      const extension = filename.split('.').pop().toLowerCase();
+      const kinds = {
+        'pdf': 'PDF Document',
+        'doc': 'Word Document',
+        'docx': 'Word Document',
+        'xls': 'Excel Spreadsheet',
+        'xlsx': 'Excel Spreadsheet',
+        'ppt': 'PowerPoint Presentation',
+        'pptx': 'PowerPoint Presentation',
+        'jpg': 'JPEG Image',
+        'jpeg': 'JPEG Image',
+        'png': 'PNG Image',
+        'gif': 'GIF Image',
+        'mp4': 'MP4 Video',
+        'avi': 'AVI Video',
+        'mov': 'QuickTime Movie',
+        'mp3': 'MP3 Audio',
+        'wav': 'WAV Audio',
+        'txt': 'Text Document',
+        'zip': 'ZIP Archive',
+        'rar': 'RAR Archive',
+        '7z': '7-Zip Archive'
+      };
+      return kinds[extension] || 'Document';
+    }
+
+    // Function to fetch local files
+    async function fetchLocalFiles() {
+      const localFileList = document.getElementById('localFileList');
+      localFileList.innerHTML = '<div class="loading">Loading files...</div>';
+
+      try {
+        // Convert path to absolute path if it's a special path
+        let absolutePath = currentLocalPath;
+        if (currentLocalPath.startsWith('/')) {
+          switch (currentLocalPath) {
+            case '/Downloads':
+              absolutePath = process.env.HOME + '/Downloads';
+              break;
+            case '/Desktop':
+              absolutePath = process.env.HOME + '/Desktop';
+              break;
+            case '/':
+              absolutePath = process.env.HOME;
+              break;
+          }
+        }
+
+        const response = await fetch(`http://localhost:3000/local-files?path=${encodeURIComponent(absolutePath)}&showHidden=false`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch local files');
+        }
+
+        const files = await response.json();
+
+        // Filter out hidden files
+        const visibleFiles = files.filter(file => !file.name.startsWith('.'));
+
+        if (visibleFiles.length === 0) {
+          localFileList.innerHTML = '<div class="empty-state">This folder is empty</div>';
+          return;
+        }
+
+        localFileList.innerHTML = '';
+        visibleFiles.forEach(file => {
+          const fileItem = document.createElement('div');
+          fileItem.className = `file-item ${file.isDirectory ? 'folder' : 'file'}`;
+          fileItem.setAttribute('data-path', file.path);
+
+          const icon = file.isDirectory ? 'fas fa-folder' : getLocalFileIcon(file.name);
+          const size = file.isDirectory ? '--' : getFileSize(file.size);
+          const kind = file.isDirectory ? 'Folder' : getFileKind(file.name);
+          const date = formatDate(file.modified);
+
+          // Create different HTML based on view mode
+          if (currentLocalViewMode === 'grid') {
+            fileItem.innerHTML = `
+              <div class="file-icon">
+                <i class="${icon}"></i>
+              </div>
+              <div class="file-name" onclick="${file.isDirectory ? `navigateLocalFolder('${file.path}')` : `openLocalFile('${file.path}')`}">
+                ${file.name}
+              </div>
+              <div class="file-actions">
+                ${file.isDirectory ?
+                `<a href="#" onclick="navigateLocalFolder('${file.path}')" title="Open Folder"><i class="fas fa-folder-open"></i></a>` :
+                `<a href="#" onclick="openLocalFile('${file.path}')" title="Open File"><i class="fas fa-external-link-alt"></i></a>`
+              }
+                <a href="#" onclick="showContextMenu(event, '${file.path}', ${file.isDirectory})" title="More Actions">
+                  <i class="fas fa-ellipsis-v"></i>
+                </a>
+              </div>
+            `;
+          } else {
+            fileItem.innerHTML = `
+                        <div class="file-icon">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="file-name" onclick="${file.isDirectory ? `navigateLocalFolder('${file.path}')` : `openLocalFile('${file.path}')`}">
+                            ${file.name}
+                        </div>
+                        <div class="file-date">${date}</div>
+                        <div class="file-size">${size}</div>
+                        <div class="file-kind">${kind}</div>
+                        <div class="file-actions">
+                            ${file.isDirectory ?
+                `<a href="#" onclick="navigateLocalFolder('${file.path}')" title="Open Folder"><i class="fas fa-folder-open"></i></a>` :
+                `<a href="#" onclick="openLocalFile('${file.path}')" title="Open File"><i class="fas fa-external-link-alt"></i></a>`
+              }
+                            <a href="#" onclick="showContextMenu(event, '${file.path}', ${file.isDirectory})" title="More Actions">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </a>
+                        </div>
+                    `;
+          }
+
+          localFileList.appendChild(fileItem);
+        });
+      } catch (error) {
+        console.error('Error fetching local files:', error);
+        localFileList.innerHTML = '<div class="error-message">Error loading files. Please try again later.</div>';
+        showNotification('Failed to load files', 'error');
+      }
+    }
+
+    // Function to get icon for local file based on extension
+    function getLocalFileIcon(filename) {
+      const extension = filename.split('.').pop().toLowerCase();
+      const icons = {
+        'pdf': 'fas fa-file-pdf',
+        'doc': 'fas fa-file-word',
+        'docx': 'fas fa-file-word',
+        'xls': 'fas fa-file-excel',
+        'xlsx': 'fas fa-file-excel',
+        'ppt': 'fas fa-file-powerpoint',
+        'pptx': 'fas fa-file-powerpoint',
+        'jpg': 'fas fa-file-image',
+        'jpeg': 'fas fa-file-image',
+        'png': 'fas fa-file-image',
+        'gif': 'fas fa-file-image',
+        'mp4': 'fas fa-file-video',
+        'avi': 'fas fa-file-video',
+        'mov': 'fas fa-file-video',
+        'mp3': 'fas fa-file-audio',
+        'wav': 'fas fa-file-audio',
+        'txt': 'fas fa-file-alt',
+        'zip': 'fas fa-file-archive',
+        'rar': 'fas fa-file-archive',
+        '7z': 'fas fa-file-archive'
+      };
+      return icons[extension] || 'fas fa-file';
+    }
+
+    // Function to navigate to local folder
+    function navigateLocalFolder(path, addToHistory = true) {
+      if (addToHistory) {
+        navigationHistory = navigationHistory.slice(0, currentHistoryIndex + 1);
+        navigationHistory.push(path);
+        currentHistoryIndex = navigationHistory.length - 1;
+      }
+
+      currentLocalPath = path;
+      updateLocalPath();
+      fetchLocalFiles();
+      updateActiveNavItem(path);
+    }
+
+    // Function to update local path display
+    function updateLocalPath() {
+      const pathElement = document.getElementById('localPath');
+      const pathParts = currentLocalPath.split('/').filter(Boolean);
+
+      let pathHTML = '<span class="breadcrumb-item" onclick="navigateLocalFolder(\'/\')">Home</span>';
+
+      let currentPath = '';
+      pathParts.forEach((part, index) => {
+        currentPath += '/' + part;
+        pathHTML += `<span class="breadcrumb-separator">/</span>
+                            <span class="breadcrumb-item" onclick="navigateLocalFolder('${currentPath}')">${part}</span>`;
+      });
+
+      pathElement.innerHTML = pathHTML;
+    }
+
+    // Function to open local file
+    function openLocalFile(path) {
+      // Implement file opening logic here
+      console.log('Opening file:', path);
+      // You can add your file opening logic here
+      // For example, using the system's default application
+      window.open(`file://${path}`);
+    }
+
+    // Theme switching functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+    // Check for saved theme preference or use system preference
+    const currentTheme = localStorage.getItem('theme') ||
+      (prefersDarkScheme.matches ? 'dark' : 'light');
+
+    // Apply the saved theme
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    updateThemeIcon(currentTheme);
+
+    // Theme toggle click handler
+    themeToggle.addEventListener('click', toggleTheme);
+
+    // Update theme icon based on current theme
+    function updateThemeIcon(theme) {
+      const icon = themeToggle.querySelector('i');
+      icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+    }
+
+    // Listen for system theme changes
+    prefersDarkScheme.addEventListener('change', (e) => {
+      const newTheme = e.matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set initial path to home directory
+      currentLocalPath = process.env.HOME;
+      updateLocalPath();
+      initializeViewMode(); // Initialize view mode
+      fetchLocalFiles();
+      setupEventListeners();
+      setupSearchBar();
+      initializeTheme();
+    });
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Theme toggle
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.addEventListener('click', toggleTheme);
+
+      // Search input
+      const searchInput = document.getElementById('localSearch');
+      searchInput.addEventListener('input', (e) => searchFiles(e.target.value));
+
+      // View mode buttons
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => changeView(btn.dataset.view));
+      });
+
+      // Logout button
+      const logoutButton = document.getElementById('logoutButton');
+      logoutButton.addEventListener('click', handleLogout);
+    }
+
+    // Navigation functions
+    function goBack() {
+      if (currentHistoryIndex > 0) {
+        currentHistoryIndex--;
+        navigateLocalFolder(navigationHistory[currentHistoryIndex], false);
+      }
+    }
+
+    function goForward() {
+      if (currentHistoryIndex < navigationHistory.length - 1) {
+        currentHistoryIndex++;
+        navigateLocalFolder(navigationHistory[currentHistoryIndex], false);
+      }
+    }
+
+    function navigateLocalFolder(path, addToHistory = true) {
+      if (addToHistory) {
+        navigationHistory = navigationHistory.slice(0, currentHistoryIndex + 1);
+        navigationHistory.push(path);
+        currentHistoryIndex = navigationHistory.length - 1;
+      }
+
+      currentLocalPath = path;
+      updateLocalPath();
+      fetchLocalFiles();
+      updateActiveNavItem(path);
+    }
+
+    function updateActiveNavItem(path) {
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.path === path) {
+          item.classList.add('active');
+        }
+      });
+    }
+
+    // View mode functions
+    function changeView(mode) {
+      currentLocalViewMode = mode;
+      const fileList = document.getElementById('localFileList');
+
+      // Remove all view classes
+      fileList.classList.remove('list-view', 'grid-view', 'column-view');
+      // Add the new view class
+      fileList.classList.add(`${mode}-view`);
+
+      // Update active state of view mode buttons
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === mode);
+      });
+
+      // Save the view preference
+      localStorage.setItem('viewMode', mode);
+
+      // Refresh the file list to apply the new view
+      fetchLocalFiles();
+    }
+
+    // Initialize view mode from localStorage or default to grid
+    function initializeViewMode() {
+      const savedViewMode = localStorage.getItem('viewMode') || 'grid';
+      changeView(savedViewMode);
+    }
+
+    // Search function
+    function searchFiles(query) {
+      clearTimeout(searchTimeout);
+      const searchBar = document.querySelector('.search-bar');
+      const searchResultsDiv = document.createElement('div');
+      searchResultsDiv.className = 'search-results';
+
+      if (!query.trim()) {
+        searchBar.querySelector('.search-results')?.remove();
+        return;
+      }
+
+      searchTimeout = setTimeout(async () => {
+        try {
+          // Convert path to absolute path
+          let absolutePath = currentLocalPath;
+          if (currentLocalPath.startsWith('/')) {
+            switch (currentLocalPath) {
+              case '/Downloads':
+                absolutePath = process.env.HOME + '/Downloads';
+                break;
+              case '/Desktop':
+                absolutePath = process.env.HOME + '/Desktop';
+                break;
+              case '/':
+                absolutePath = process.env.HOME;
+                break;
+            }
+          }
+
+          const response = await fetch(`http://localhost:3000/search-files?path=${encodeURIComponent(absolutePath)}&query=${encodeURIComponent(query)}`);
+          if (!response.ok) {
+            throw new Error('Failed to search files');
+          }
+
+          const results = await response.json();
+          searchResults = results;
+
+          // Remove existing search results
+          searchBar.querySelector('.search-results')?.remove();
+
+          if (results.length === 0) {
+            searchResultsDiv.innerHTML = `
+              <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>No files found matching "${query}"</p>
+              </div>
+            `;
+          } else {
+            results.forEach(result => {
+              const resultItem = document.createElement('div');
+              resultItem.className = 'result-item';
+              const icon = result.isDirectory ? 'fas fa-folder' : getLocalFileIcon(result.name);
+
+              resultItem.innerHTML = `
+                <i class="${icon}"></i>
+                <span class="result-name">${result.name}</span>
+                <span class="result-path">${result.path}</span>
+              `;
+
+              resultItem.addEventListener('click', () => {
+                if (result.isDirectory) {
+                  navigateLocalFolder(result.path);
+                } else {
+                  openLocalFile(result.path);
+                }
+                // Clear search
+                document.getElementById('localSearch').value = '';
+                searchBar.querySelector('.search-results')?.remove();
+              });
+
+              searchResultsDiv.appendChild(resultItem);
+            });
+          }
+
+          searchBar.appendChild(searchResultsDiv);
+        } catch (error) {
+          console.error('Error searching files:', error);
+          searchResultsDiv.innerHTML = `
+            <div class="no-results">
+              <i class="fas fa-exclamation-circle"></i>
+              <p>Error searching files. Please try again.</p>
+            </div>
+          `;
+          searchBar.appendChild(searchResultsDiv);
+        }
+      }, 300); // Debounce search for 300ms
+    }
+
+    // Add clear search button
+    function setupSearchBar() {
+      const searchBar = document.querySelector('.search-bar');
+      const searchInput = document.getElementById('localSearch');
+
+      // Add clear button
+      const clearButton = document.createElement('button');
+      clearButton.className = 'clear-search';
+      clearButton.innerHTML = '<i class="fas fa-times"></i>';
+      clearButton.addEventListener('click', () => {
+        searchInput.value = '';
+        searchBar.querySelector('.search-results')?.remove();
+        searchInput.focus();
+      });
+      searchBar.appendChild(clearButton);
+
+      // Close search results when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!searchBar.contains(e.target)) {
+          searchBar.querySelector('.search-results')?.remove();
+        }
+      });
+
+      // Handle keyboard navigation
+      searchInput.addEventListener('keydown', (e) => {
+        const results = searchBar.querySelectorAll('.result-item');
+        const currentIndex = Array.from(results).findIndex(item => item.classList.contains('selected'));
+
+        switch (e.key) {
+          case 'ArrowDown':
+            e.preventDefault();
+            if (currentIndex < results.length - 1) {
+              results[currentIndex]?.classList.remove('selected');
+              results[currentIndex + 1].classList.add('selected');
+              results[currentIndex + 1].scrollIntoView({ block: 'nearest' });
+            }
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            if (currentIndex > 0) {
+              results[currentIndex]?.classList.remove('selected');
+              results[currentIndex - 1].classList.add('selected');
+              results[currentIndex - 1].scrollIntoView({ block: 'nearest' });
+            }
+            break;
+          case 'Enter':
+            e.preventDefault();
+            const selectedItem = searchBar.querySelector('.result-item.selected');
+            if (selectedItem) {
+              selectedItem.click();
+            }
+            break;
+          case 'Escape':
+            searchInput.value = '';
+            searchBar.querySelector('.search-results')?.remove();
+            break;
+        }
+      });
+    }
+
+    // Refresh function
+    function refreshFiles() {
+      fetchLocalFiles();
+    }
+
+    // Theme functions
+    function initializeTheme() {
+      const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const currentTheme = localStorage.getItem('theme') ||
+        (prefersDarkScheme.matches ? 'dark' : 'light');
+
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateThemeIcon(currentTheme);
+
+      prefersDarkScheme.addEventListener('change', (e) => {
+        const newTheme = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      });
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon(newTheme);
+    }
+
+    // Logout function
+    function handleLogout() {
+      // Show loading state
+      const logoutBtn = document.getElementById('logoutButton');
+      const originalText = logoutBtn.innerHTML;
+      logoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging out...';
+      logoutBtn.disabled = true;
+
+      // First, call the server to handle logout
+      fetch('http://localhost:3000/logout', {
+        method: 'POST',
+        credentials: 'include' // Include cookies in the request
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Logout failed');
+          }
+          // Clear all local storage data
+          localStorage.clear();
+          // Clear session storage
+          sessionStorage.clear();
+          // Clear any cookies
+          document.cookie.split(";").forEach(function (c) {
+            document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+          });
+          // Show success notification
+          showNotification('Logged out successfully', 'success');
+          // Redirect to index page after a short delay
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1000);
+        })
+        .catch(error => {
+          console.error('Logout error:', error);
+          showNotification('Failed to logout. Please try again.', 'error');
+          // Reset button state
+          logoutBtn.innerHTML = originalText;
+          logoutBtn.disabled = false;
+        });
+    }
+
+    // Show context menu for blank space
+    function showBlankSpaceContextMenu(event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Remove any existing context menu
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+      }
+
+      const contextMenu = document.createElement('div');
+      contextMenu.className = 'context-menu';
+      contextMenu.innerHTML = `
+          <div class="context-menu-item" onclick="createNewFolder()">
+              <i class="fas fa-folder-plus"></i>
+              <span>New Folder</span>
+          </div>
+          <div class="context-menu-item" onclick="selectAll()">
+              <i class="fas fa-check-double"></i>
+              <span>Select All</span>
+          </div>
+          <div class="context-menu-item" onclick="pasteItems()" ${clipboardItems.size === 0 ? 'style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+              <i class="fas fa-paste"></i>
+              <span>Paste</span>
+          </div>
+      `;
+
+      // Position the context menu
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      contextMenu.style.position = 'absolute';
+      contextMenu.style.left = `${x}px`;
+      contextMenu.style.top = `${y}px`;
+
+      event.currentTarget.appendChild(contextMenu);
+      currentContextMenu = contextMenu;
+
+      // Close context menu when clicking outside
+      const closeContextMenu = (e) => {
+        if (currentContextMenu && !currentContextMenu.contains(e.target)) {
+          currentContextMenu.remove();
+          currentContextMenu = null;
+          document.removeEventListener('click', closeContextMenu);
+        }
+      };
+
+      // Delay adding the click listener to prevent immediate closure
+      setTimeout(() => {
+        document.addEventListener('click', closeContextMenu);
+      }, 0);
+    }
+
+    // Show context menu for files/folders
+    function showContextMenu(event, path, isDirectory) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Remove any existing context menu
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+      }
+
+      const contextMenu = document.createElement('div');
+      contextMenu.className = 'context-menu';
+      contextMenu.innerHTML = `
+          <div class="context-menu-item" onclick="openItem('${path}', ${isDirectory})">
+              <i class="fas fa-${isDirectory ? 'folder-open' : 'external-link-alt'}"></i>
+              <span>Open</span>
+          </div>
+          <div class="context-menu-item" onclick="selectItem('${path}')">
+              <i class="fas fa-check"></i>
+              <span>Select</span>
+          </div>
+          <div class="context-menu-item" onclick="deleteItem('${path}')">
+              <i class="fas fa-trash"></i>
+              <span>Delete</span>
+          </div>
+          <div class="context-menu-item" onclick="renameItem('${path}')">
+              <i class="fas fa-edit"></i>
+              <span>Rename</span>
+          </div>
+          <div class="context-menu-item" onclick="uploadToDrive('${path}')">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <span>Upload to Drive</span>
+          </div>
+      `;
+
+      // Position the context menu
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      contextMenu.style.position = 'absolute';
+      contextMenu.style.left = `${x}px`;
+      contextMenu.style.top = `${y}px`;
+
+      event.currentTarget.appendChild(contextMenu);
+      currentContextMenu = contextMenu;
+
+      // Close context menu when clicking outside
+      const closeContextMenu = (e) => {
+        if (currentContextMenu && !currentContextMenu.contains(e.target)) {
+          currentContextMenu.remove();
+          currentContextMenu = null;
+          document.removeEventListener('click', closeContextMenu);
+        }
+      };
+
+      // Delay adding the click listener to prevent immediate closure
+      setTimeout(() => {
+        document.addEventListener('click', closeContextMenu);
+      }, 0);
+    }
+
+    // Context menu actions
+    function createNewFolder() {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+      const dialog = document.getElementById('newFolderDialog');
+      dialog.style.display = 'flex';
+      document.getElementById('folderNameInput').focus();
+    }
+
+    function selectAll() {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+      const fileItems = document.querySelectorAll('.file-item');
+      fileItems.forEach(item => {
+        const path = item.getAttribute('data-path');
+        if (path) {
+          selectedItems.add(path);
+          item.classList.add('selected');
+        }
+      });
+    }
+
+    function pasteItems() {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+      if (clipboardItems.size === 0) return;
+
+      clipboardItems.forEach(path => {
+        // Implement paste functionality
+        console.log('Pasting:', path);
+        // Add your paste implementation here
+      });
+    }
+
+    function openItem(path, isDirectory) {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+      if (isDirectory) {
+        navigateLocalFolder(path);
+      } else {
+        openLocalFile(path);
+      }
+    }
+
+    function selectItem(path) {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+      const item = document.querySelector(`[data-path="${path}"]`);
+      if (item) {
+        if (selectedItems.has(path)) {
+          selectedItems.delete(path);
+          item.classList.remove('selected');
+        } else {
+          selectedItems.add(path);
+          item.classList.add('selected');
+        }
+      }
+    }
+
+    function deleteItem(path) {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+
+      // Get the file/folder name from the path
+      const itemName = path.split('/').pop();
+      itemToDelete = path;
+
+      // Show the delete confirmation dialog
+      const dialog = document.getElementById('deleteConfirmDialog');
+      const itemNameElement = document.getElementById('deleteItemName');
+      itemNameElement.textContent = itemName;
+      dialog.style.display = 'flex';
+    }
+
+    function closeDeleteDialog() {
+      const dialog = document.getElementById('deleteConfirmDialog');
+      dialog.style.display = 'none';
+      itemToDelete = null;
+    }
+
+    function confirmDelete() {
+      if (!itemToDelete) return;
+
+      // Convert path to absolute path if needed
+      let absolutePath = itemToDelete;
+      if (itemToDelete.startsWith('/')) {
+        switch (itemToDelete) {
+          case '/Downloads':
+            absolutePath = process.env.HOME + '/Downloads';
+            break;
+          case '/Desktop':
+            absolutePath = process.env.HOME + '/Desktop';
+            break;
+          case '/':
+            absolutePath = process.env.HOME;
+            break;
+          default:
+            const parts = itemToDelete.split('/').filter(Boolean);
+            if (parts[0] === 'Downloads' || parts[0] === 'Desktop' || parts[0] === 'Documents') {
+              absolutePath = process.env.HOME + itemToDelete;
+            }
+        }
+      }
+
+      // Show loading state
+      const deleteBtn = document.querySelector('.delete-btn');
+      const originalText = deleteBtn.innerHTML;
+      deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+      deleteBtn.disabled = true;
+
+      // First, get the item info to determine if it's a directory
+      fetch(`http://localhost:3000/file-info?path=${encodeURIComponent(absolutePath)}`)
+        .then(response => response.json())
+        .then(data => {
+          // Send delete request with the correct isDirectory flag
+          return fetch('http://localhost:3000/delete', {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              path: absolutePath,
+              isDirectory: data.isDirectory
+            })
+          });
+        })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(data => {
+              throw new Error(data.error || 'Failed to delete item');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // Close dialog and refresh file list
+            closeDeleteDialog();
+            fetchLocalFiles();
+            showNotification('Item deleted successfully', 'success');
+          } else {
+            throw new Error(data.error || 'Failed to delete item');
+          }
+        })
+        .catch(error => {
+          console.error('Error deleting item:', error);
+          showNotification(error.message || 'Failed to delete item', 'error');
+        })
+        .finally(() => {
+          // Reset button state
+          deleteBtn.innerHTML = originalText;
+          deleteBtn.disabled = false;
+        });
+    }
+
+    // Add notification function
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        <span>${message}</span>
+      `;
+
+      document.body.appendChild(notification);
+
+      // Trigger animation
+      setTimeout(() => notification.classList.add('show'), 10);
+
+      // Remove notification after 5 seconds
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+      }, 5000);
+    }
+
+    // Add keyboard event listener for delete dialog
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('deleteConfirmDialog').style.display === 'flex') {
+        closeDeleteDialog();
+      }
+    });
+
+    // Add event listeners for context menus
+    document.addEventListener('DOMContentLoaded', () => {
+      const fileList = document.getElementById('localFileList');
+      fileList.addEventListener('contextmenu', showBlankSpaceContextMenu);
+
+      // Add context menu to each file item
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          if (mutation.addedNodes.length) {
+            mutation.addedNodes.forEach((node) => {
+              if (node.classList && node.classList.contains('file-item')) {
+                node.addEventListener('contextmenu', (e) => {
+                  const path = node.getAttribute('data-path');
+                  const isDirectory = node.classList.contains('folder');
+                  showContextMenu(e, path, isDirectory);
+                });
+              }
+            });
+          }
+        });
+      });
+
+      observer.observe(fileList, { childList: true, subtree: true });
+    });
+
+    // New folder creation
+    function createFolderFromDialog() {
+      const folderName = document.getElementById('folderNameInput').value.trim();
+      if (!folderName) {
+        alert('Please enter a folder name');
+        return;
+      }
+
+      // Convert path to absolute path
+      let absolutePath = currentLocalPath;
+      if (currentLocalPath.startsWith('/')) {
+        switch (currentLocalPath) {
+          case '/Downloads':
+            absolutePath = process.env.HOME + '/Downloads';
+            break;
+          case '/Desktop':
+            absolutePath = process.env.HOME + '/Desktop';
+            break;
+          case '/':
+            absolutePath = process.env.HOME;
+            break;
+        }
+      }
+
+      const newFolderPath = `${absolutePath}/${folderName}`;
+
+      fetch('http://localhost:3000/create-folder', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ path: newFolderPath })
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            closeNewFolderDialog();
+            fetchLocalFiles(); // Refresh the file list
+          } else {
+            alert('Failed to create folder: ' + data.error);
+          }
+        })
+        .catch(error => {
+          console.error('Error creating folder:', error);
+          alert('Failed to create folder');
+        });
+    }
+
+    function closeNewFolderDialog() {
+      const dialog = document.getElementById('newFolderDialog');
+      dialog.style.display = 'none';
+      document.getElementById('folderNameInput').value = '';
+    }
+
+    // Drive upload functionality
+    let currentUpload = null;
+
+    function uploadToDrive(path) {
+      if (currentContextMenu) {
+        currentContextMenu.remove();
+        currentContextMenu = null;
+      }
+
+      const fileName = path.split('/').pop();
+      const progressBar = document.getElementById('uploadProgress');
+      const progressFill = progressBar.querySelector('.progress-fill');
+      const progressPercentage = progressBar.querySelector('.progress-percentage');
+      const fileNameElement = progressBar.querySelector('.file-name');
+      const fileSizeElement = progressBar.querySelector('.file-size');
+
+      // Show progress bar
+      progressBar.style.display = 'block';
+      fileNameElement.textContent = fileName;
+
+      // Create FormData
+      const formData = new FormData();
+
+      // First get the file info
+      fetch(`http://localhost:3000/file-info?path=${encodeURIComponent(path)}`)
+        .then(response => response.json())
+        .then(data => {
+          fileSizeElement.textContent = getFileSize(data.size);
+
+          // Now fetch the actual file
+          return fetch(`http://localhost:3000/get-file?path=${encodeURIComponent(path)}`);
+        })
+        .then(response => response.blob())
+        .then(blob => {
+          const file = new File([blob], fileName, { type: blob.type });
+          formData.append('files', file);
+          formData.append('uploadToDrive', 'true');
+          formData.append('folderId', 'root'); // Upload to root folder by default
+
+          // Create and configure XMLHttpRequest for upload progress
+          const xhr = new XMLHttpRequest();
+          currentUpload = xhr;
+
+          xhr.upload.addEventListener('progress', (event) => {
+            if (event.lengthComputable) {
+              const percentComplete = (event.loaded / event.total) * 100;
+              progressFill.style.width = percentComplete + '%';
+              progressPercentage.textContent = Math.round(percentComplete) + '%';
+            }
+          });
+
+          xhr.addEventListener('load', () => {
+            if (xhr.status === 200) {
+              try {
+                const response = JSON.parse(xhr.responseText);
+                if (response.success) {
+                  showNotification('File uploaded to Drive successfully!', 'success');
+                } else {
+                  showNotification(`Upload failed: ${response.error || 'Unknown error'}`, 'error');
+                }
+              } catch (error) {
+                showNotification('Error processing server response', 'error');
+              }
+            } else if (xhr.status === 401) {
+              showNotification('Authentication failed. Please log in to Google Drive again.', 'error');
+            } else if (xhr.status === 403) {
+              showNotification('Permission denied. Please check your Google Drive permissions.', 'error');
+            } else {
+              showNotification(`Upload failed: Server returned ${xhr.status}`, 'error');
+            }
+
+            setTimeout(() => {
+              progressBar.style.display = 'none';
+              progressFill.style.width = '0%';
+              progressPercentage.textContent = '0%';
+            }, 1000);
+          });
+
+          xhr.addEventListener('error', () => {
+            showNotification('Network error occurred during upload. Please check your connection and try again.', 'error');
+            progressBar.style.display = 'none';
+          });
+
+          xhr.addEventListener('timeout', () => {
+            showNotification('Upload timed out. Please try again.', 'error');
+            progressBar.style.display = 'none';
+          });
+
+          xhr.open('POST', 'http://localhost:3000/upload');
+          xhr.send(formData);
+        })
+        .catch(error => {
+          console.error('Error preparing file for upload:', error);
+          showNotification('Error preparing file for upload. Please try again.', 'error');
+          progressBar.style.display = 'none';
+        });
+    }
+
+    function cancelUpload() {
+      if (currentUpload) {
+        currentUpload.abort();
+        currentUpload = null;
+        document.getElementById('uploadProgress').style.display = 'none';
+      }
+    }
+
+    // Add keyboard event listener for new folder dialog
+    document.getElementById('folderNameInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        createFolderFromDialog();
+      } else if (e.key === 'Escape') {
+        closeNewFolderDialog();
+      }
+    });
+  </script>
+</body>
+
+</html>

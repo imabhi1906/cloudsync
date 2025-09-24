@@ -1,0 +1,4177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive File Manager</title>
+    <link rel="stylesheet" href="drive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .add-new-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-right: 10px;
+        }
+
+        .add-new-btn:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.05);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            background-color: white;
+            min-width: 210px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 4.2px;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12.6px 16.8px;
+            display: flex;
+            align-items: center;
+            gap: 10.5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14.7px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .dropdown-item i {
+            width: 21px;
+            text-align: center;
+            font-size: 15.75px;
+        }
+
+        [data-theme="dark"] .dropdown-menu {
+            background-color: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .dropdown-item:hover {
+            background-color: #3d3d3d;
+        }
+
+        [data-theme="dark"] .add-new-btn {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .add-new-btn:hover {
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-box {
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .dialog-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dialog-header h3 {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .close-dialog {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .dialog-content {
+            padding: 16px;
+        }
+
+        .folder-name-input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .cancel-btn,
+        .create-btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cancel-btn {
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+        }
+
+        .create-btn {
+            background-color: #4285f4;
+            color: white;
+        }
+
+        .create-btn:hover {
+            background-color: #3367d6;
+        }
+
+        [data-theme="dark"] .dialog-box {
+            background-color: #2d2d2d;
+        }
+
+        [data-theme="dark"] .folder-name-input {
+            background-color: #3d3d3d;
+            border-color: #4d4d4d;
+        }
+
+        .upload-section {
+            padding: 4px 12px;
+            margin-bottom: 4px;
+            background-color: var(--secondary-bg);
+            border-radius: 6px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .upload-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+            margin-right: auto;
+        }
+
+        .select-files-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .select-files-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .select-files-btn i {
+            font-size: 14px;
+            transition: transform 0.2s ease;
+        }
+
+        .select-files-btn:hover i {
+            transform: scale(1.1);
+        }
+
+        [data-theme="dark"] .select-files-btn {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .select-files-btn:hover {
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .file-manager-container {
+            display: flex;
+            height: calc(100vh - 60px);
+            background-color: var(--bg-color);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .file-list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .file-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+        }
+
+        .current-folder-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .current-folder-info i {
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .current-folder-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .folder-path {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-left: 10px;
+        }
+
+        .upload-options {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .upload-btn i {
+            font-size: 14px;
+        }
+
+        .file-item {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            padding: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            transform: scale(0.9);
+        }
+
+        .file-item:hover {
+            transform: scale(0.95);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .file-icon {
+            font-size: 22px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .file-name {
+            font-size: 13px;
+            color: var(--text-color);
+            word-break: break-word;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .file-item:hover .file-actions {
+            opacity: 1;
+        }
+
+        .file-actions a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .file-actions a:hover {
+            color: var(--primary-color);
+        }
+
+        [data-theme="dark"] .file-item {
+            background-color: #2d2d2d;
+        }
+
+        [data-theme="dark"] .file-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .empty-folder {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 16px;
+            padding: 40px;
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        .file-manager-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background-color: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sync-folder-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background-color: var(--bg-color);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sync-folder-info i {
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .sync-folder-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .nav-upload-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-upload-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .nav-upload-btn i {
+            font-size: 14px;
+        }
+
+        .nav-view-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-view-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+        }
+
+        .nav-view-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .nav-refresh-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-refresh-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+        }
+
+        .nav-refresh-btn i {
+            font-size: 14px;
+        }
+
+        [data-theme="dark"] .file-manager-nav {
+            background-color: #2d2d2d;
+            border-bottom-color: #3d3d3d;
+        }
+
+        [data-theme="dark"] .sync-folder-info {
+            background-color: #3d3d3d;
+            border-color: #4d4d4d;
+        }
+
+        [data-theme="dark"] .nav-view-btn,
+        [data-theme="dark"] .nav-refresh-btn {
+            border-color: #4d4d4d;
+        }
+
+        [data-theme="dark"] .nav-view-btn:hover,
+        [data-theme="dark"] .nav-refresh-btn:hover {
+            background-color: #3d3d3d;
+        }
+
+        .file-item .file-actions a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .file-item .file-actions a:hover {
+            background-color: var(--hover-bg);
+            color: var(--primary-color);
+        }
+
+        .file-item .file-actions a[title="Delete Permanently"]:hover {
+            color: #dc3545;
+        }
+
+        .file-item .file-actions a[title="Restore"]:hover {
+            color: #28a745;
+        }
+
+        .list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .list-view .file-item {
+            width: 100%;
+            padding: 12px;
+        }
+
+        .list-view .file-item-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .list-view .file-icon {
+            font-size: 24px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .list-view .file-info {
+            flex: 1;
+        }
+
+        .list-view .file-name {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .list-view .file-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .list-view .file-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .list-view .file-item:hover .file-actions {
+            opacity: 1;
+        }
+
+        .grid-view {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .grid-view .file-item {
+            text-align: center;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            position: relative;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            overflow: visible;
+        }
+
+        .grid-view .file-icon {
+            font-size: 41px;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            position: relative;
+            width: 100%;
+            height: 65%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid-view .file-name {
+            font-size: 13px;
+            margin-top: 8px;
+            word-break: break-word;
+            padding: 0 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            color: var(--text-color);
+            position: absolute;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: 500;
+            line-height: 1.3;
+            max-height: 2.6em;
+        }
+
+        .grid-view .file-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .file-dropdown-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .file-dropdown-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+        }
+
+        .file-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: var(--bg-color);
+            min-width: 180px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 6px;
+            z-index: 1000;
+            margin-top: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-dropdown-menu.show {
+            display: block;
+        }
+
+        .file-dropdown-item {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: var(--text-color);
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .file-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-dropdown-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .file-dropdown-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .file-dropdown-item.delete {
+            color: #dc3545;
+        }
+
+        .file-dropdown-item.delete:hover {
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        .file-dropdown-item.delete i {
+            color: #dc3545;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .loading i {
+            margin-right: 0.5rem;
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 2rem;
+            color: #dc3545;
+        }
+
+        .error-message i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .retry-button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .retry-button:hover {
+            background-color: #0056b3;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #999;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .file-item:hover .file-actions {
+            opacity: 1;
+        }
+
+        .restore-btn,
+        .delete-btn {
+            padding: 0.25rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.2s;
+        }
+
+        .restore-btn:hover {
+            color: #28a745;
+        }
+
+        .delete-btn:hover {
+            color: #dc3545;
+        }
+
+        .file-meta {
+            display: flex;
+            gap: 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .file-date {
+            color: #999;
+        }
+
+        .file-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-dropdown-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .file-dropdown-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+        }
+
+        .file-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: var(--bg-color);
+            min-width: 160px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            z-index: 1000;
+            margin-top: 4px;
+        }
+
+        .file-dropdown-menu.show {
+            display: block;
+        }
+
+        .file-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: var(--text-color);
+            font-size: 13px;
+        }
+
+        .file-dropdown-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .file-dropdown-item i {
+            width: 16px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .file-dropdown-item.delete {
+            color: #dc3545;
+        }
+
+        .file-dropdown-item.delete:hover {
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        [data-theme="dark"] .file-dropdown-menu {
+            background-color: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .file-dropdown-item:hover {
+            background-color: #3d3d3d;
+        }
+
+        [data-theme="dark"] .file-dropdown-item.delete:hover {
+            background-color: rgba(220, 53, 69, 0.2);
+        }
+
+        .context-menu {
+            position: fixed;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 5px 0;
+            min-width: 150px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+        }
+
+        .context-menu.show {
+            display: block;
+        }
+
+        .context-menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+        }
+
+        .context-menu-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .context-menu-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        [data-theme="dark"] .context-menu {
+            background: #2d2d2d;
+            border-color: #404040;
+        }
+
+        [data-theme="dark"] .context-menu-item:hover {
+            background-color: #3d3d3d;
+        }
+
+        .download-progress {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            width: 300px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .progress-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .progress-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0;
+            transition: width 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.2) 50%,
+                    rgba(255, 255, 255, 0) 100%);
+            animation: progress-shine 1.5s infinite;
+        }
+
+        .progress-details {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .download-speed {
+            font-weight: 500;
+            color: var(--primary-color);
+            white-space: nowrap;
+        }
+
+        @keyframes progress-shine {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        [data-theme="dark"] .download-progress {
+            background-color: #2d2d2d;
+            border-color: #3d3d3d;
+        }
+
+        .sync-folder-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sync-folder-dialog.show {
+            display: flex;
+        }
+
+        .sync-folder-content {
+            background: var(--bg-color);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sync-folder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sync-folder-header h2 {
+            margin: 0;
+            font-size: 1.98em;
+            color: var(--text-color);
+        }
+
+        .sync-folder-close {
+            background: none;
+            border: none;
+            font-size: 1.54em;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .sync-folder-form {
+            padding: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 11px;
+            font-size: 1.375em;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1.375em;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .sync-folder-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .sync-folder-btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            border: none;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sync-folder-cancel {
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+        }
+
+        .sync-folder-submit {
+            background-color: #4285f4;
+            color: white;
+        }
+
+        .sync-folder-submit:hover {
+            background-color: #3367d6;
+        }
+
+        .path-selector {
+            display: flex;
+            gap: 11px;
+        }
+
+        .path-selector input {
+            flex: 1;
+            font-size: 1.375em;
+            padding: 15px;
+        }
+
+        .path-selector button {
+            padding: 15px 30px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.375em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .form-group input {
+                background: var(--bg-color);
+                color: var(--text-color);
+                border-color: var(--border-color);
+            }
+        }
+
+        .path-selector button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        [data-theme="dark"] .sync-folder-content {
+            background-color: #2d2d2d;
+        }
+
+        [data-theme="dark"] .form-group input {
+            background-color: #3d3d3d;
+            border-color: #4d4d4d;
+        }
+
+        /* Storage Progress Bar Styles */
+        .storage-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+        }
+
+        .storage-info {
+            padding: 10px 0;
+        }
+
+        .storage-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--text-color);
+        }
+
+        .storage-progress-bar {
+            height: 6px;
+            background-color: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .storage-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0;
+            transition: width 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .storage-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.2) 50%,
+                    rgba(255, 255, 255, 0) 100%);
+            animation: progress-shine 1.5s infinite;
+        }
+
+        .storage-status {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        [data-theme="dark"] .storage-section {
+            background-color: #2d2d2d;
+        }
+
+        /* Add styles for selected files */
+        .file-item.selected {
+            background-color: var(--hover-bg);
+            border: 2px solid var(--primary-color);
+        }
+
+        [data-theme="dark"] .file-item.selected {
+            background-color: #3d3d3d;
+            border-color: var(--primary-color);
+        }
+
+        .file-item.selected::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(var(--primary-color-rgb), 0.1);
+            pointer-events: none;
+        }
+
+        .file-item.selected .file-icon {
+            color: var(--primary-color);
+        }
+
+        [data-theme="dark"] .file-item.selected::before {
+            background-color: rgba(var(--primary-color-rgb), 0.2);
+        }
+
+        /* Add CSS variable for primary color RGB */
+        :root {
+            --primary-color-rgb: 66, 133, 244;
+        }
+
+        [data-theme="dark"] {
+            --primary-color-rgb: 66, 133, 244;
+        }
+
+        /* Add minimal CSS for unsync button */
+        .unsync-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .unsync-btn:hover {
+            background: #ffeaea;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <h1>Cloud-Sync</h1>
+        </div>
+        <div class="nav-right">
+            <div class="dropdown">
+                <button class="add-new-btn" id="addNewBtn">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <div class="dropdown-menu" id="addNewMenu">
+                    <div class="dropdown-item" id="newFolderBtn">
+                        <i class="fas fa-folder-plus"></i>
+                        <span>Sync new folder</span>
+                    </div>
+                    <div class="dropdown-item" id="uploadFileBtn">
+                        <i class="fas fa-file-upload"></i>
+                        <span>Upload File</span>
+                    </div>
+                    <div class="dropdown-item" id="uploadFolderBtn">
+                        <i class="fas fa-folder-open"></i>
+                        <span>Upload LocalFolder</span>
+                    </div>
+                </div>
+            </div>
+            <button class="view-drive-btn" onclick="window.open('https://drive.google.com/drive/my-drive', '_blank')">
+                <i class="fab fa-google-drive"></i>
+            </button>
+            <button class="dashboard-btn" onclick="window.location.href='dashboard.html'">
+                <i class="fas fa-desktop"></i>
+                <span>Dashboard</span>
+            </button>
+            <button id="logoutButton" class="logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="drive-section" id="driveSection">
+        <div class="upload-progress" id="uploadProgress" style="display: none;">
+            <div class="progress-header">
+                <div class="progress-title">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Uploading...</span>
+                </div>
+                <div class="progress-controls">
+                    <span class="progress-percentage">0%</span>
+                    <button class="cancel-upload-btn" id="cancelUploadBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="progress-details">
+                <span class="file-name">No file selected</span>
+                <span class="file-size">0 MB / 0 MB</span>
+            </div>
+        </div>
+
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-buttons">
+            </div>
+            <form action="/upload" id="uploadForm" method="post" enctype="multipart/form-data">
+                <input type="file" id="fileInput" name="files" multiple required style="display: none;">
+                <input type="file" id="folderInput" webkitdirectory directory multiple style="display: none;">
+            </form>
+            <div id="result"></div>
+        </div>
+
+        <div class="sync-folder-dialog" id="syncFolderDialog">
+            <div class="sync-folder-content">
+                <div class="sync-folder-header">
+                    <h2>Sync New Folder</h2>
+                    <button class="sync-folder-close" id="syncFolderClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form class="sync-folder-form" id="syncFolderForm">
+                    <div class="form-group">
+                        <label for="folderName">Folder Name</label>
+                        <input type="text" id="folderName" name="folderName" required placeholder="Enter folder name">
+                    </div>
+                    <div class="form-group">
+                        <label for="folderLocation">Folder Location</label>
+                        <div class="path-selector">
+                            <input type="text" id="folderLocation" name="folderLocation" required
+                                placeholder="Select folder location" readonly>
+                            <button type="button" id="selectFolderBtn">
+                                <i class="fas fa-folder-open"></i>
+                                Browse
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sync-folder-actions">
+                        <button type="button" class="sync-folder-btn sync-folder-cancel"
+                            id="syncFolderCancel">Cancel</button>
+                        <button type="submit" class="sync-folder-btn sync-folder-submit">Create & Sync</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="sync-folder-dialog" id="syncLocalFolderDialog">
+            <div class="sync-folder-content">
+                <div class="sync-folder-header">
+                    <h2>Upload LocalFolder</h2>
+                    <button class="sync-folder-close" id="syncLocalFolderClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form class="sync-folder-form" id="syncLocalFolderForm">
+                    <div class="form-group">
+                        <label for="localFolderLocation">Select Local Folder</label>
+                        <div class="path-selector">
+                            <input type="text" id="localFolderLocation" name="localFolderLocation" required
+                                placeholder="Select local folder to sync" readonly>
+                            <button type="button" id="selectLocalFolderBtn">
+                                <i class="fas fa-folder-open"></i>
+                                Browse
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sync-folder-actions">
+                        <button type="button" class="sync-folder-btn sync-folder-cancel"
+                            id="syncLocalFolderCancel">Cancel</button>
+                        <button type="submit" class="sync-folder-btn sync-folder-submit">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="file-manager-container">
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-header">Cloud Sync</div>
+                    <div class="sidebar-item active" data-section="sync-folders">
+                        <i class="fas fa-folder"></i>
+                        <span>Sync Folders</span>
+                    </div>
+                </div>
+
+                <!-- Add Storage Progress Section -->
+                <div class="sidebar-section storage-section">
+                    <div class="sidebar-header">Storage</div>
+                    <div class="storage-info">
+                        <div class="storage-details">
+                            <span class="storage-used">0 MB used</span>
+                            <span class="storage-total">of 15 GB</span>
+                        </div>
+                        <div class="storage-progress-bar">
+                            <div class="storage-progress-fill"></div>
+                        </div>
+                        <div class="storage-status">
+                            <span class="storage-percentage">0%</span>
+                            <span class="storage-remaining">15 GB remaining</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="file-manager-nav">
+                    <div class="nav-left">
+                        <div class="sync-folder-info">
+                            <i class="fas fa-folder"></i>
+                            <div class="sync-folder-name" id="currentFolderName"></div>
+                        </div>
+                        <div class="dropdown">
+                            <button class="nav-upload-btn">
+                                <i class="fas fa-file-upload"></i>
+                                <span>Upload</span>
+                            </button>
+                            <div class="dropdown-menu" id="uploadMenu">
+                                <div class="dropdown-item" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-file"></i>
+                                    <span>Upload File</span>
+                                </div>
+                                <div class="dropdown-item" onclick="document.getElementById('folderInput').click()">
+                                    <i class="fas fa-folder"></i>
+                                    <span>Upload Folder</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nav-right">
+                        <button class="nav-view-btn" data-view="list" title="List View">
+                            <i class="fas fa-list"></i>
+                        </button>
+                        <button class="nav-view-btn active" data-view="grid" title="Grid View">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button class="nav-refresh-btn" onclick="refreshDriveFiles()" title="Refresh">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="file-list-container">
+                    <div id="fileList" class="grid-view"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="dialog-overlay" id="newFolderDialog" style="display: none;">
+        <div class="dialog-box">
+            <div class="dialog-header">
+                <h3>Create New Folder</h3>
+                <button class="close-dialog" onclick="closeNewFolderDialog()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="dialog-content">
+                <input type="text" id="newFolderName" class="folder-name-input" placeholder="Enter folder name">
+                <div class="dialog-buttons">
+                    <button class="cancel-btn" onclick="closeNewFolderDialog()">Cancel</button>
+                    <button class="create-btn" onclick="createNewFolderFromDialog()">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for tracking current state
+        let currentFolderId = 'root';  // Current Google Drive folder ID
+        let currentFolderPath = [];    // Current folder path in Drive
+        let currentDriveViewMode = 'grid';  // Current view mode for Drive
+        let isSyncFolderSelected = false;  // Flag to track if sync folder is selected
+        let selectedSyncFolderId = null;   // ID of the selected sync folder
+        let selectedSyncFolderName = null; // Name of the selected sync folder
+        let selectedSyncFolderType = null; // Type of sync folder ('local' or 'drive')
+        // Global variables for upload control
+        let currentUploadController = null;
+        let currentUploadXHR = null;
+        // Add auto-refresh functionality
+        let autoRefreshInterval = null;
+
+        // Logout function
+        function handleLogout() {
+            // Show loading state
+            const logoutBtn = document.getElementById('logoutButton');
+            const originalText = logoutBtn.innerHTML;
+            logoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging out...';
+            logoutBtn.disabled = true;
+
+            // First, call the server to handle logout
+            fetch('http://localhost:3000/logout', {
+                method: 'POST',
+                credentials: 'include' // Include cookies in the request
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Logout failed');
+                    }
+                    // Clear all local storage data
+                    localStorage.clear();
+                    // Clear session storage
+                    sessionStorage.clear();
+                    // Clear any cookies
+                    document.cookie.split(";").forEach(function (c) {
+                        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+                    });
+                    // Show success notification
+                    showNotification('Logged out successfully', 'success');
+                    // Redirect to index page after a short delay
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                })
+                .catch(error => {
+                    console.error('Logout error:', error);
+                    showNotification('Failed to logout. Please try again.', 'error');
+                    // Reset button state
+                    logoutBtn.innerHTML = originalText;
+                    logoutBtn.disabled = false;
+                });
+        }
+
+        // Add notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Trigger animation
+            setTimeout(() => notification.classList.add('show'), 10);
+
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 3000);
+            }, 5000);
+        }
+
+        // Add event listener for logout button
+        document.addEventListener('DOMContentLoaded', () => {
+            const logoutButton = document.getElementById('logoutButton');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', handleLogout);
+            }
+        });
+
+        // Function to get folder name from server
+        async function getFolderName(folderId) {
+            try {
+                const response = await fetch(`http://localhost:3000/folder-name?folderId=${folderId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch folder name');
+                }
+                const data = await response.json();
+                return data.name;
+            } catch (error) {
+                console.error('Error fetching folder name:', error);
+                return '';
+            }
+        }
+
+        // Function to navigate to a specific folder in Drive
+        async function navigateToFolder(folderId, folderName = null) {
+            currentFolderId = folderId;
+            isSyncFolderSelected = false;  // Reset sync folder selection
+            selectedSyncFolderId = null;   // Reset selected sync folder ID
+            selectedSyncFolderName = null; // Reset selected sync folder name
+            if (folderId === 'root') {
+                currentFolderPath = [];
+            } else if (folderName) {
+                const path = await getFolderPath(folderId);
+                currentFolderPath = path;
+            }
+            updateBreadcrumb();
+            await fetchFiles();
+        }
+
+        // Function to update the breadcrumb navigation
+        async function updateBreadcrumb() {
+            const breadcrumbElement = document.getElementById('currentPath');
+            if (currentFolderPath.length === 0) {
+                breadcrumbElement.innerHTML = '';
+                return;
+            }
+
+            let breadcrumbHTML = '';
+            currentFolderPath.forEach((folder, index) => {
+                if (index > 0) {
+                    breadcrumbHTML += `<span class="breadcrumb-separator">/</span>`;
+                }
+                breadcrumbHTML += `<span class="breadcrumb-item" onclick="navigateToFolder('${folder.id}', '${folder.name}')">${folder.name}</span>`;
+            });
+            breadcrumbElement.innerHTML = breadcrumbHTML;
+        }
+
+        // Function to get file icon based on MIME type
+        function getFileIcon(mimeType) {
+            const icons = {
+                'application/pdf': 'fas fa-file-pdf',
+                'application/msword': 'fas fa-file-word',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'fas fa-file-word',
+                'application/vnd.ms-excel': 'fas fa-file-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'fas fa-file-excel',
+                'application/vnd.ms-powerpoint': 'fas fa-file-powerpoint',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'fas fa-file-powerpoint',
+                'image/': 'fas fa-file-image',
+                'video/': 'fas fa-file-video',
+                'audio/': 'fas fa-file-audio',
+                'text/': 'fas fa-file-alt',
+                'application/zip': 'fas fa-file-archive',
+                'application/x-rar-compressed': 'fas fa-file-archive'
+            };
+
+            for (const [type, icon] of Object.entries(icons)) {
+                if (mimeType.startsWith(type)) {
+                    return icon;
+                }
+            }
+            return 'fas fa-file';
+        }
+
+        // Function to create file item element
+        function createFileItem(file) {
+            const fileItem = document.createElement('div');
+            fileItem.className = `file-item ${file.isFolder ? 'folder' : 'file'}`;
+            fileItem.dataset.fileId = file.id;
+            fileItem.dataset.fileName = file.name;
+            fileItem.dataset.isFolder = file.isFolder;
+
+            if (currentDriveViewMode === 'grid') {
+                const icon = file.isFolder ? 'fas fa-folder' : getFileIcon(file.mimeType);
+                const fileName = file.name;
+
+                fileItem.innerHTML = `
+                    <div class="file-icon">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="file-name" title="${file.name}">${fileName}</div>
+                    <div class="file-actions">
+                        <div class="file-dropdown">
+                            <button class="file-dropdown-btn" title="More actions">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="file-dropdown-menu">
+                                <div class="file-dropdown-item" onclick="downloadFile('${file.id}', '${file.name}')">
+                                    <i class="fas fa-download"></i>
+                                    <span>Download</span>
+                                </div>
+                                <div class="file-dropdown-item" onclick="window.open('https://drive.google.com/file/d/${file.id}/view', '_blank')">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    <span>Open in Drive</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Add click event listener for the dropdown
+                const dropdownBtn = fileItem.querySelector('.file-dropdown-btn');
+                const dropdownMenu = fileItem.querySelector('.file-dropdown-menu');
+
+                dropdownBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!fileItem.contains(e.target)) {
+                        dropdownMenu.classList.remove('show');
+                    }
+                });
+
+                // Add double-click event listener
+                fileItem.addEventListener('dblclick', () => {
+                    if (file.isFolder) {
+                        navigateToFolder(file.id, file.name);
+                    } else {
+                        window.open(`https://drive.google.com/file/d/${file.id}/view`, '_blank');
+                    }
+                });
+            } else {
+                // List view implementation
+                const icon = file.isFolder ? 'fas fa-folder' : getFileIcon(file.mimeType);
+                fileItem.innerHTML = `
+                    <div class="file-item-content">
+                        <div class="file-icon">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="file-info">
+                            <div class="file-name" title="${file.name}">${file.name}</div>
+                            <div class="file-meta">
+                                ${file.isFolder ? 'Folder' : formatFileSize(file.size)}
+                                <span class="file-date">${new Date(file.modifiedTime).toLocaleString()}</span>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <div class="file-dropdown">
+                                <button class="file-dropdown-btn" title="More actions">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <div class="file-dropdown-menu">
+                                    <div class="file-dropdown-item" onclick="downloadFile('${file.id}', '${file.name}')">
+                                        <i class="fas fa-download"></i>
+                                        <span>Download</span>
+                                    </div>
+                                    <div class="file-dropdown-item" onclick="window.open('https://drive.google.com/file/d/${file.id}/view', '_blank')">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        <span>Open in Drive</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Add click event listener for the dropdown
+                const dropdownBtn = fileItem.querySelector('.file-dropdown-btn');
+                const dropdownMenu = fileItem.querySelector('.file-dropdown-menu');
+
+                dropdownBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!fileItem.contains(e.target)) {
+                        dropdownMenu.classList.remove('show');
+                    }
+                });
+            }
+
+            return fileItem;
+        }
+
+        // Function to handle file double-click
+        function handleFileDoubleClick(event) {
+            const fileItem = event.currentTarget;
+            const fileId = fileItem.dataset.fileId;
+            const fileName = fileItem.dataset.fileName;
+            const isFolder = fileItem.dataset.isFolder === 'true';
+
+            if (isFolder) {
+                // Navigate to folder
+                navigateToFolder(fileId, fileName);
+            } else {
+                // Open file in new tab
+                window.open(`https://drive.google.com/file/d/${fileId}/view`, '_blank');
+            }
+        }
+
+        // Function to fetch files from Drive
+        async function fetchFiles() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '<p>Loading files...</p>';
+
+            try {
+                const response = await fetch(`http://localhost:3000/files?folderId=${currentFolderId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch files');
+                }
+
+                const files = await response.json();
+
+                if (files.length === 0) {
+                    fileList.innerHTML = '<p>No files found in this folder.</p>';
+                    return;
+                }
+
+                fileList.innerHTML = '';
+                files.forEach(file => {
+                    const fileItem = createFileItem(file);
+                    fileList.appendChild(fileItem);
+                });
+            } catch (error) {
+                console.error('Error fetching files:', error);
+                fileList.innerHTML = '<div class="error-message">Error loading files. Please try again later.</div>';
+            }
+        }
+
+        // Function to show Drive context menu
+        function showDriveContextMenu(event, fileId, fileName, isDirectory) {
+            event.preventDefault();
+            const contextMenu = document.createElement('div');
+            contextMenu.className = 'context-menu';
+            contextMenu.style.left = `${event.clientX}px`;
+            contextMenu.style.top = `${event.clientY}px`;
+
+            const menuItems = [
+                {
+                    icon: 'fas fa-folder-open',
+                    text: 'Open',
+                    action: () => isDirectory ? navigateToFolder(fileId, fileName) : window.open(`https://drive.google.com/file/d/${fileId}/view`, '_blank')
+                },
+                {
+                    icon: 'fas fa-download',
+                    text: 'Download',
+                    action: () => downloadDriveFile(fileId, fileName),
+                    disabled: isDirectory
+                }
+            ];
+
+            menuItems.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = `context-menu-item ${item.disabled ? 'disabled' : ''}`;
+                menuItem.innerHTML = `<i class="${item.icon}"></i><span>${item.text}</span>`;
+                if (!item.disabled) {
+                    menuItem.onclick = item.action;
+                }
+                contextMenu.appendChild(menuItem);
+            });
+
+            document.body.appendChild(contextMenu);
+
+            // Remove context menu when clicking elsewhere
+            document.addEventListener('click', function removeContextMenu() {
+                contextMenu.remove();
+                document.removeEventListener('click', removeContextMenu);
+            });
+        }
+
+        // Function to download Drive file
+        async function downloadDriveFile(fileId, fileName) {
+            try {
+                const response = await fetch(`http://localhost:3000/download?fileId=${fileId}`);
+
+                if (!response.ok) {
+                    throw new Error('Failed to download file');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+
+                const downloadsPath = process.env.HOME + '/Downloads';
+                a.setAttribute('download', downloadsPath + '/' + fileName);
+
+                document.body.appendChild(a);
+                a.click();
+
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showNotification('File downloaded successfully', 'success');
+            } catch (error) {
+                console.error('Error downloading file:', error);
+                showNotification('Failed to download file', 'error');
+            }
+        }
+
+        // Function to move Drive file to trash
+        async function moveDriveFileToTrash(fileId) {
+            if (confirm('Are you sure you want to move this item to trash?')) {
+                try {
+                    const response = await fetch(`http://localhost:3000/trash-drive?fileId=${fileId}`, {
+                        method: 'POST'
+                    });
+
+                    if (response.ok) {
+                        fetchFiles();
+                    } else {
+                        throw new Error('Failed to move to trash');
+                    }
+                } catch (error) {
+                    console.error('Error moving to trash:', error);
+                    alert('Failed to move item to trash');
+                }
+            }
+        }
+
+        // Add logout functionality
+        document.getElementById('logoutButton').addEventListener('click', async () => {
+            try {
+                const response = await fetch('http://localhost:3000/logout', {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    window.location.replace('http://localhost:3000/');
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        });
+
+        // Function to handle upload from nav-upload-btn
+        async function handleNavUpload() {
+            if (!isSyncFolderSelected) {
+                showNotification('Please select a sync folder first', 'error');
+                return;
+            }
+            document.getElementById('fileInput').click();
+        }
+
+        // Function to handle upload from uploadFileBtn
+        async function handleUploadFileBtn() {
+            if (!isSyncFolderSelected) {
+                showNotification('Please select either "Sync - NewFolder" or "Sync - LocalFolder" first', 'error');
+                return;
+            }
+            addNewMenu.classList.remove('show');
+            document.getElementById('fileInput').click();
+        }
+
+        // Add event listeners for each upload button
+        document.addEventListener('DOMContentLoaded', () => {
+            // Nav upload button and dropdown
+            const navUploadBtn = document.querySelector('.nav-upload-btn');
+            const uploadMenu = document.getElementById('uploadMenu');
+
+            if (navUploadBtn) {
+                navUploadBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!isSyncFolderSelected) {
+                        showNotification('Please select a sync folder first', 'error');
+                        return;
+                    }
+                    uploadMenu.classList.toggle('show');
+                });
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', () => {
+                uploadMenu.classList.remove('show');
+            });
+
+            // Prevent dropdown from closing when clicking inside
+            uploadMenu.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+
+            // Handle file input change - single event listener
+            const fileInput = document.getElementById('fileInput');
+            const folderInput = document.getElementById('folderInput');
+
+            // Remove any existing event listeners by cloning and replacing
+            const newFileInput = fileInput.cloneNode(true);
+            const newFolderInput = folderInput.cloneNode(true);
+            fileInput.parentNode.replaceChild(newFileInput, fileInput);
+            folderInput.parentNode.replaceChild(newFolderInput, folderInput);
+
+            // Add single event listener for file input
+            newFileInput.addEventListener('change', (e) => {
+                handleFileUpload(e.target.files, false);
+                uploadMenu.classList.remove('show');
+            });
+
+            // Add single event listener for folder input
+            newFolderInput.addEventListener('change', (e) => {
+                handleFileUpload(e.target.files, true);
+                uploadMenu.classList.remove('show');
+            });
+        });
+
+        // Function to format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Function to update progress
+        function updateProgress(loaded, total, fileName) {
+            const progressBar = document.getElementById('uploadProgress');
+            const progressFill = progressBar.querySelector('.progress-fill');
+            const progressPercentage = progressBar.querySelector('.progress-percentage');
+            const fileNameElement = progressBar.querySelector('.file-name');
+            const fileSizeElement = progressBar.querySelector('.file-size');
+
+            const percentage = Math.min(Math.round((loaded / total) * 100), 100);
+            progressFill.style.width = percentage + '%';
+            progressPercentage.textContent = percentage + '%';
+            fileNameElement.textContent = fileName;
+            fileSizeElement.textContent = formatFileSize(loaded) + ' / ' + formatFileSize(total);
+        }
+
+        // Function to show progress bar
+        function showProgressBar() {
+            const progressBar = document.getElementById('uploadProgress');
+            progressBar.style.display = 'block';
+        }
+
+        // Function to hide progress bar
+        function hideProgressBar() {
+            const progressBar = document.getElementById('uploadProgress');
+            progressBar.style.display = 'none';
+            // Reset progress
+            updateProgress(0, 0, 'No file selected');
+        }
+
+        // Function to cancel upload
+        function cancelUpload() {
+            if (currentUploadXHR) {
+                currentUploadXHR.abort();
+                currentUploadXHR = null;
+                hideProgressBar();
+                document.getElementById("result").innerHTML =
+                    `<div class="error-message">Upload cancelled</div>`;
+            }
+        }
+
+        // Add cancel button event listener
+        document.getElementById('cancelUploadBtn').addEventListener('click', cancelUpload);
+
+        // Modify the checkServerConnection function
+        async function checkServerConnection() {
+            try {
+                // Try to fetch files instead of health endpoint
+                const response = await fetch('http://localhost:3000/files?folderId=root', {
+                    method: 'GET',
+                    timeout: 5000
+                });
+                return response.ok;
+            } catch (error) {
+                console.error('Server connection check failed:', error);
+                return false;
+            }
+        }
+
+        // Modify the handleFileUpload function
+        async function handleFileUpload(files, isFolder = false) {
+            if (!isSyncFolderSelected) {
+                showNotification('Please select a sync folder first', 'error');
+                return;
+            }
+
+            // First check server connection
+            try {
+                const isServerConnected = await checkServerConnection();
+                if (!isServerConnected) {
+                    showNotification('Cannot connect to server. Please check if the server is running.', 'error');
+                    return;
+                }
+            } catch (error) {
+                showNotification('Server connection error. Please try again.', 'error');
+                return;
+            }
+
+            if (!files || files.length === 0) {
+                showNotification('Please select files to upload', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            let totalSize = 0;
+            let fileList = [];
+
+            if (isFolder) {
+                // Get the root folder name from the first file's path
+                const rootFolderName = files[0].webkitRelativePath.split('/')[0];
+
+                // Filter files and maintain folder structure
+                fileList = Array.from(files).filter(file => {
+                    const pathParts = file.webkitRelativePath.split('/');
+                    // Include files that are inside the root folder
+                    return pathParts.length > 1 && pathParts[0] === rootFolderName;
+                });
+
+                if (fileList.length === 0) {
+                    showNotification('Please select a valid folder', 'error');
+                    return;
+                }
+
+                // Add folder structure information
+                formData.append('folderName', rootFolderName);
+                formData.append('isFolderUpload', 'true');
+                formData.append('parentFolderId', selectedSyncFolderId);
+
+                // Show initial progress message
+                const progressBar = document.getElementById('uploadProgress');
+                const progressTitle = progressBar.querySelector('.progress-title span');
+                progressTitle.textContent = `Preparing to upload folder: ${rootFolderName}`;
+                showProgressBar();
+            } else {
+                fileList = Array.from(files);
+            }
+
+            // Check total size and individual file sizes
+            const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024; // 5GB
+            const MAX_TOTAL_SIZE = 5 * 1024 * 1024 * 1024; // 5GB
+
+            for (const file of fileList) {
+                if (file.size > MAX_FILE_SIZE) {
+                    showNotification(`File "${file.name}" is too large. Maximum file size is 5GB`, 'error');
+                    hideProgressBar();
+                    return;
+                }
+                totalSize += file.size;
+            }
+
+            if (totalSize > MAX_TOTAL_SIZE) {
+                showNotification('Total upload size exceeds 5GB limit', 'error');
+                hideProgressBar();
+                return;
+            }
+
+            // Add files to FormData with their relative paths
+            for (const file of fileList) {
+                if (isFolder) {
+                    // For folder uploads, include the relative path
+                    const relativePath = file.webkitRelativePath;
+                    formData.append('files', file, relativePath);
+                } else {
+                    formData.append('files', file);
+                }
+            }
+
+            formData.append("folderId", selectedSyncFolderId);
+            formData.append("uploadToDrive", "true");
+
+            // Get sync folder info from localStorage
+            const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+            if (syncFolder && syncFolder.localPath) {
+                formData.append("localPath", syncFolder.localPath);
+            }
+
+            let loadedSize = 0;
+            let lastProgressUpdate = Date.now();
+            let currentFileIndex = 0;
+
+            try {
+                currentUploadXHR = new XMLHttpRequest();
+                currentUploadXHR.open('POST', 'http://localhost:3000/upload', true);
+
+                // Add timeout
+                currentUploadXHR.timeout = 300000; // 5 minutes
+
+                currentUploadXHR.upload.addEventListener('progress', (event) => {
+                    if (event.lengthComputable) {
+                        loadedSize = event.loaded;
+                        lastProgressUpdate = Date.now();
+
+                        const progressBar = document.getElementById('uploadProgress');
+                        const progressTitle = progressBar.querySelector('.progress-title span');
+                        const progressFill = progressBar.querySelector('.progress-fill');
+                        const progressPercentage = progressBar.querySelector('.progress-percentage');
+                        const fileNameElement = progressBar.querySelector('.file-name');
+                        const fileSizeElement = progressBar.querySelector('.file-size');
+
+                        if (isFolder) {
+                            const currentFile = fileList[currentFileIndex];
+                            const relativePath = currentFile.webkitRelativePath;
+                            const pathParts = relativePath.split('/');
+                            const currentFolder = pathParts.slice(0, -1).join('/');
+
+                            progressTitle.textContent = `Uploading folder: ${rootFolderName}`;
+                            fileNameElement.textContent = `Current file: ${relativePath}`;
+                        } else {
+                            progressTitle.textContent = 'Uploading files...';
+                            fileNameElement.textContent = `File ${currentFileIndex + 1} of ${fileList.length}`;
+                        }
+
+                        const percentage = Math.min(Math.round((loadedSize / totalSize) * 100), 100);
+                        progressFill.style.width = percentage + '%';
+                        progressPercentage.textContent = percentage + '%';
+                        fileSizeElement.textContent = `${formatFileSize(loadedSize)} / ${formatFileSize(totalSize)}`;
+                    }
+                });
+
+                currentUploadXHR.onload = async function () {
+                    if (this.status === 200) {
+                        try {
+                            const data = JSON.parse(this.responseText);
+                            if (data.success) {
+                                const successMessage = isFolder ?
+                                    `Folder "${rootFolderName}" uploaded and synced successfully!` :
+                                    'Files uploaded and synced successfully!';
+                                showNotification(successMessage, 'success');
+                                document.getElementById(isFolder ? "folderInput" : "fileInput").value = "";
+
+                                // Update sync folder contents
+                                const syncFolder = JSON.parse(localStorage.getItem('syncFolder')) || {
+                                    name: selectedSyncFolderName,
+                                    type: selectedSyncFolderType,
+                                    id: selectedSyncFolderId,
+                                    files: []
+                                };
+
+                                if (isFolder) {
+                                    // For folder upload, add all files from the folder with their structure
+                                    const folderFiles = data.files.map(file => ({
+                                        name: file.name,
+                                        type: file.mimeType,
+                                        size: file.size,
+                                        path: file.path,
+                                        id: file.id,
+                                        webViewLink: file.webViewLink
+                                    }));
+
+                                    // Merge new files with existing files
+                                    const existingFiles = syncFolder.files || [];
+                                    syncFolder.files = [...existingFiles, ...folderFiles];
+                                } else {
+                                    // For file upload, add the new files
+                                    const newFiles = data.files.map(file => ({
+                                        name: file.name,
+                                        type: file.mimeType,
+                                        size: file.size,
+                                        id: file.id,
+                                        webViewLink: file.webViewLink
+                                    }));
+                                    syncFolder.files = [...(syncFolder.files || []), ...newFiles];
+                                }
+
+                                // Save updated sync folder
+                                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+
+                                // Force refresh after upload
+                                await forceRefreshAfterUpload();
+
+                                // Update storage info
+                                await updateStorageProgress();
+                            } else {
+                                showNotification(`Upload failed: ${data.error || 'Unknown error'}`, 'error');
+                            }
+                        } catch (error) {
+                            console.error('Error parsing server response:', error);
+                            showNotification('Error processing server response', 'error');
+                        }
+                    } else if (this.status === 401) {
+                        showNotification('Authentication failed. Please log in to Google Drive again.', 'error');
+                    } else if (this.status === 403) {
+                        showNotification('Permission denied. Please check your Google Drive permissions.', 'error');
+                    } else if (this.status === 404) {
+                        showNotification('Upload endpoint not found. Please check server configuration.', 'error');
+                    } else {
+                        showNotification(`Upload failed: Server returned ${this.status}`, 'error');
+                    }
+
+                    // Hide progress bar
+                    hideProgressBar();
+                };
+
+                currentUploadXHR.onerror = function () {
+                    showNotification('Network error occurred during upload. Please check your connection and try again.', 'error');
+                    hideProgressBar();
+                };
+
+                currentUploadXHR.ontimeout = function () {
+                    showNotification('Upload timed out. Please try again.', 'error');
+                    hideProgressBar();
+                };
+
+                currentUploadXHR.send(formData);
+            } catch (error) {
+                console.error('Upload error:', error);
+                showNotification('Error during upload. Please try again.', 'error');
+                hideProgressBar();
+            }
+        }
+
+        // Function to handle folder selection from local system
+        document.getElementById('folderInput').addEventListener('change', async (e) => {
+            const files = e.target.files;
+            if (files && files.length > 0) {
+                // Get the root folder name from the first file's path
+                const rootFolderName = files[0].webkitRelativePath.split('/')[0];
+
+                // Filter files to maintain folder structure
+                const folderFiles = Array.from(files).filter(file => {
+                    const pathParts = file.webkitRelativePath.split('/');
+                    return pathParts.length > 1 && pathParts[0] === rootFolderName;
+                });
+
+                if (folderFiles.length === 0) {
+                    showNotification('Please select a valid folder', 'error');
+                    return;
+                }
+
+                // Handle the folder upload
+                await handleFileUpload(folderFiles, true);
+            }
+        });
+
+        // Function to display sync folder contents
+        function displaySyncFolderContents() {
+            const fileList = document.getElementById('fileList');
+            if (!fileList) return;
+
+            fileList.innerHTML = '';
+
+            const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+            if (!syncFolder) {
+                fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                return;
+            }
+
+            if (syncFolder.notFound) {
+                fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                return;
+            }
+
+            if (!syncFolder.files || syncFolder.files.length === 0) {
+                fileList.innerHTML = '<p class="empty-folder">This folder is empty</p>';
+                return;
+            }
+
+            try {
+                syncFolder.files.forEach(file => {
+                    const fileItem = createFileItem({
+                        name: file.name,
+                        mimeType: file.type || 'application/octet-stream',
+                        size: file.size,
+                        id: file.id,
+                        isFolder: file.mimeType === 'application/vnd.google-apps.folder',
+                        isLocal: syncFolder.type === 'local'
+                    });
+                    fileList.appendChild(fileItem);
+                });
+            } catch (error) {
+                console.error('Error displaying files:', error);
+                fileList.innerHTML = '<p class="error-message">Error displaying files. Please try refreshing.</p>';
+            }
+        }
+
+        // Add view mode switching functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const viewButtons = document.querySelectorAll('.nav-view-btn');
+            viewButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove active class from all buttons
+                    viewButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add active class to clicked button
+                    button.classList.add('active');
+                    // Update view mode
+                    currentDriveViewMode = button.dataset.view;
+                    const fileList = document.getElementById('fileList');
+                    fileList.className = `${currentDriveViewMode}-view`;
+
+                    // Refresh the current view
+                    if (document.querySelector('.sidebar-item[data-section="trash"]').classList.contains('active')) {
+                        fetchTrashFiles();
+                    } else if (isSyncFolderSelected) {
+                        displaySyncFolderContents();
+                    } else {
+                        fetchFiles();
+                    }
+                });
+            });
+        });
+
+        // Add theme switching functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const currentTheme = localStorage.getItem('theme') ||
+            (prefersDarkScheme.matches ? 'dark' : 'light');
+
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            const icon = themeToggle.querySelector('i');
+            icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        prefersDarkScheme.addEventListener('change', (e) => {
+            const newTheme = e.matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        // Function to start auto-refresh
+        function startAutoRefresh() {
+            // Clear any existing interval
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+
+            // Set up new interval (refresh every 5 seconds)
+            autoRefreshInterval = setInterval(async () => {
+                if (isSyncFolderSelected) {
+                    try {
+                        // First refresh the folder name
+                        await refreshSyncFolderName();
+
+                        // Then refresh the files
+                        await refreshDriveFiles();
+                    } catch (error) {
+                        console.error('Auto-refresh error:', error);
+                    }
+                }
+            }, 5000); // 5 seconds interval
+        }
+
+        // Function to stop auto-refresh
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        // Function to check if folder exists in Drive
+        async function checkFolderExists(folderId) {
+            try {
+                const response = await fetch(`http://localhost:3000/folder-exists?folderId=${folderId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to check folder existence');
+                }
+                const data = await response.json();
+                return data.exists;
+            } catch (error) {
+                console.error('Error checking folder existence:', error);
+                return false;
+            }
+        }
+
+        // Function to refresh sync folder name
+        async function refreshSyncFolderName() {
+            const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+            if (!syncFolder || syncFolder.type !== 'drive') return;
+
+            try {
+                // First check if folder exists
+                const response = await fetch(`http://localhost:3000/folder-name?folderId=${syncFolder.id}`);
+
+                if (response.status === 404) {
+                    // Folder was deleted
+                    syncFolder.notFound = true;
+                    localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                    selectedSyncFolderName = null;
+                    selectedSyncFolderId = null;
+                    selectedSyncFolderType = null;
+                    isSyncFolderSelected = false;
+                    updateCurrentFolderDisplay('No folder sync');
+                    showNotification('Sync folder was deleted from Google Drive', 'error');
+                    return;
+                }
+
+                if (!response.ok) {
+                    // Don't update for temporary errors
+                    if (error.message.includes('Failed to fetch')) {
+                        return;
+                    }
+                    throw new Error('Failed to fetch folder name');
+                }
+
+                const data = await response.json();
+
+                // Update folder name if it changed
+                if (data.name !== syncFolder.name) {
+                    syncFolder.name = data.name;
+                    syncFolder.notFound = false;
+                    localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                    selectedSyncFolderName = data.name;
+                    updateCurrentFolderDisplay(data.name, 'Sync Folder');
+                    showNotification(`Sync folder renamed to: ${data.name}`, 'info');
+                }
+            } catch (error) {
+                console.error('Error refreshing folder name:', error);
+                // Don't update for network errors
+                if (error.message.includes('Failed to fetch')) {
+                    return;
+                }
+                // For other errors, mark as not found
+                syncFolder.notFound = true;
+                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                selectedSyncFolderName = null;
+                selectedSyncFolderId = null;
+                selectedSyncFolderType = null;
+                isSyncFolderSelected = false;
+                updateCurrentFolderDisplay('No folder sync');
+                showNotification('Error accessing sync folder', 'error');
+            }
+        }
+
+        // Modify the refreshDriveFiles function
+        async function refreshDriveFiles() {
+            const refreshBtn = document.querySelector('.nav-refresh-btn');
+            if (!refreshBtn) return;
+
+            const icon = refreshBtn.querySelector('i');
+            if (!icon) return;
+
+            // Add spinning animation
+            icon.classList.add('fa-spin');
+            refreshBtn.disabled = true;
+
+            try {
+                if (!isSyncFolderSelected) {
+                    showNotification('Please select a sync folder first', 'error');
+                    return;
+                }
+
+                // Get current sync folder info
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+                if (!syncFolder) {
+                    showNotification('No sync folder found', 'error');
+                    return;
+                }
+
+                let files = [];
+                let retryCount = 0;
+                const maxRetries = 3;
+                const retryDelay = 1000; // 1 second
+
+                // Function to attempt refresh with retries
+                const attemptRefresh = async () => {
+                    try {
+                        if (syncFolder.type === 'drive') {
+                            const response = await fetch(`http://localhost:3000/files?folderId=${syncFolder.id}`);
+
+                            if (response.status === 404) {
+                                // Folder was deleted
+                                syncFolder.notFound = true;
+                                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                                selectedSyncFolderName = null;
+                                selectedSyncFolderId = null;
+                                selectedSyncFolderType = null;
+                                isSyncFolderSelected = false;
+                                updateCurrentFolderDisplay('No folder sync');
+                                const fileList = document.getElementById('fileList');
+                                if (fileList) {
+                                    fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                                }
+                                showNotification('Sync folder was deleted from Google Drive', 'error');
+                                return false;
+                            }
+
+                            if (!response.ok) {
+                                throw new Error('Failed to fetch folder contents');
+                            }
+
+                            const driveFiles = await response.json();
+                            files = driveFiles.map(file => ({
+                                name: file.name,
+                                type: file.mimeType,
+                                size: file.size,
+                                id: file.id,
+                                isFolder: file.mimeType === 'application/vnd.google-apps.folder',
+                                modifiedTime: file.modifiedTime
+                            }));
+
+                            // Update sync folder with new files
+                            syncFolder.files = files;
+                            syncFolder.notFound = false;
+                            localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                            return true;
+                        } else if (syncFolder.type === 'local') {
+                            const response = await fetch(`http://localhost:3000/local-files?path=${encodeURIComponent(syncFolder.localPath)}`);
+                            if (!response.ok) {
+                                throw new Error('Failed to fetch local files');
+                            }
+                            files = await response.json();
+
+                            // Update sync folder with new files
+                            syncFolder.files = files;
+                            localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                            return true;
+                        }
+                    } catch (error) {
+                        console.error(`Refresh attempt ${retryCount + 1} failed:`, error);
+                        if (retryCount < maxRetries - 1) {
+                            retryCount++;
+                            await new Promise(resolve => setTimeout(resolve, retryDelay));
+                            return attemptRefresh();
+                        }
+                        throw error;
+                    }
+                };
+
+                // Attempt refresh with retries
+                const success = await attemptRefresh();
+                if (success) {
+                    // Clear existing file list
+                    const fileList = document.getElementById('fileList');
+                    if (fileList) {
+                        fileList.innerHTML = '';
+
+                        // Sort files by modified time (newest first)
+                        files.sort((a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime));
+
+                        // Display updated contents
+                        files.forEach(file => {
+                            const fileItem = createFileItem({
+                                name: file.name,
+                                mimeType: file.type || 'application/octet-stream',
+                                size: file.size,
+                                id: file.id,
+                                isFolder: file.isFolder,
+                                modifiedTime: file.modifiedTime,
+                                isLocal: syncFolder.type === 'local'
+                            });
+                            fileList.appendChild(fileItem);
+                        });
+
+                        // Show success notification only if manually refreshed
+                        if (!autoRefreshInterval) {
+                            showNotification('Files refreshed successfully', 'success');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error in refreshDriveFiles:', error);
+                if (!autoRefreshInterval) {
+                    showNotification('Failed to refresh files. Please try again.', 'error');
+                }
+            } finally {
+                // Remove spinning animation
+                icon.classList.remove('fa-spin');
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Function to force refresh after upload
+        async function forceRefreshAfterUpload() {
+            // Wait for a short delay to ensure server has processed the upload
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Perform multiple refresh attempts with increasing delays
+            const refreshAttempts = [
+                { delay: 1000, retryCount: 3 },  // First attempt: 3 retries with 1s delay
+                { delay: 2000, retryCount: 2 },  // Second attempt: 2 retries with 2s delay
+                { delay: 3000, retryCount: 1 }   // Final attempt: 1 retry with 3s delay
+            ];
+
+            for (const attempt of refreshAttempts) {
+                for (let i = 0; i < attempt.retryCount; i++) {
+                    try {
+                        await refreshDriveFiles();
+                        // If refresh was successful, return
+                        return;
+                    } catch (error) {
+                        console.error(`Refresh attempt failed: ${error.message}`);
+                        // Wait before next retry
+                        await new Promise(resolve => setTimeout(resolve, attempt.delay));
+                    }
+                }
+            }
+
+            // If all attempts failed, show error notification
+            showNotification('Warning: Some files may not be visible yet. Please refresh manually if needed.', 'warning');
+        }
+
+        // Add new dropdown functionality
+        const addNewBtn = document.getElementById('addNewBtn');
+        const addNewMenu = document.getElementById('addNewMenu');
+        const newFolderBtn = document.getElementById('newFolderBtn');
+        const uploadFileBtn = document.getElementById('uploadFileBtn');
+        const uploadFolderBtn = document.getElementById('uploadFolderBtn');
+
+        // Toggle dropdown menu
+        addNewBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            addNewMenu.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', () => {
+            addNewMenu.classList.remove('show');
+        });
+
+        // Prevent dropdown from closing when clicking inside
+        addNewMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Handle new folder creation
+        function showNewFolderDialog() {
+            const dialog = document.getElementById('newFolderDialog');
+            const input = document.getElementById('newFolderName');
+            dialog.style.display = 'flex';
+            input.value = '';
+            input.focus();
+
+            // Add event listener for Enter key
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    createNewFolderFromDialog();
+                }
+            });
+        }
+
+        function closeNewFolderDialog() {
+            const dialog = document.getElementById('newFolderDialog');
+            dialog.style.display = 'none';
+        }
+
+        async function createNewFolderFromDialog() {
+            const folderName = document.getElementById('newFolderName').value.trim();
+            if (!folderName) {
+                showNotification('Please enter a folder name', 'error');
+                return;
+            }
+
+            // Disable the create button and show loading state
+            const createBtn = document.querySelector('.create-btn');
+            const originalText = createBtn.innerHTML;
+            createBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            createBtn.disabled = true;
+
+            try {
+                // Create folder in Google Drive
+                const driveResponse = await fetch('http://localhost:3000/create-drive-folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        folderName: folderName,
+                        parentId: selectedSyncFolderId
+                    })
+                });
+
+                const driveData = await driveResponse.json();
+                if (!driveResponse.ok) {
+                    throw new Error(driveData.error || 'Failed to create folder in Google Drive');
+                }
+
+                // Get sync folder info
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+                if (!syncFolder || !syncFolder.localPath) {
+                    throw new Error('Local sync path not found');
+                }
+
+                // Create folder locally
+                const localResponse = await fetch('http://localhost:3000/create-local-folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        folderName: folderName,
+                        parentPath: syncFolder.localPath
+                    })
+                });
+
+                const localData = await localResponse.json();
+                if (!localResponse.ok) {
+                    throw new Error(localData.error || 'Failed to create local folder');
+                }
+
+                // Update sync folder contents
+                const newFolder = {
+                    name: folderName,
+                    type: 'application/vnd.google-apps.folder',
+                    id: driveData.folderId,
+                    isFolder: true,
+                    localPath: localData.localPath,
+                    modifiedTime: new Date().toISOString()
+                };
+
+                // Add to sync folder files
+                syncFolder.files = syncFolder.files || [];
+                syncFolder.files.push(newFolder);
+                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+
+                // Close dialog
+                closeNewFolderDialog();
+
+                // Refresh the view
+                await refreshDriveFiles();
+                showNotification('Folder created and synced successfully!', 'success');
+            } catch (error) {
+                console.error('Error creating folder:', error);
+                showNotification(`Failed to create folder: ${error.message}`, 'error');
+            } finally {
+                // Reset button state
+                createBtn.innerHTML = originalText;
+                createBtn.disabled = false;
+            }
+        }
+
+        // Function to fetch folder contents
+        async function fetchFolderContents(folderId) {
+            try {
+                const response = await fetch(`http://localhost:3000/folder-contents?folderId=${folderId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch folder contents');
+                }
+                const contents = await response.json();
+                displayFiles(contents);
+            } catch (error) {
+                console.error('Error fetching folder contents:', error);
+                showNotification('Failed to load folder contents', 'error');
+            }
+        }
+
+        // Function to update current folder display
+        function updateCurrentFolderDisplay(folderName, folderPath = '') {
+            const folderNameElement = document.getElementById('currentFolderName');
+            if (!folderNameElement) return; // Return if element not found
+
+            if (!folderName || folderName === 'Select a Sync Folder') {
+                folderNameElement.textContent = 'No folder sync';
+            } else {
+                folderNameElement.textContent = folderName;
+            }
+        }
+
+        // Update the new folder button click handler
+        document.addEventListener('DOMContentLoaded', () => {
+            const newFolderBtn = document.getElementById('newFolderBtn');
+            const syncFolderDialog = document.getElementById('syncFolderDialog');
+            const syncFolderClose = document.getElementById('syncFolderClose');
+            const syncFolderCancel = document.getElementById('syncFolderCancel');
+            const syncFolderForm = document.getElementById('syncFolderForm');
+
+            if (newFolderBtn) {
+                newFolderBtn.addEventListener('click', () => {
+                    addNewMenu.classList.remove('show');
+                    syncFolderDialog.classList.add('show');
+                });
+            }
+
+            // Close dialog handlers
+            syncFolderClose.addEventListener('click', () => {
+                syncFolderDialog.classList.remove('show');
+            });
+
+            syncFolderCancel.addEventListener('click', () => {
+                syncFolderDialog.classList.remove('show');
+            });
+
+            // Handle form submission
+            syncFolderForm.addEventListener('submit', async (e) => {
+                e.preventDefault();  // Prevent form from submitting normally
+                const folderName = document.getElementById('folderName').value.trim();
+                const folderLocation = document.getElementById('folderLocation').value;
+
+                // Disable form while processing
+                const submitBtn = syncFolderForm.querySelector('.sync-folder-submit');
+                const originalBtnText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+                submitBtn.disabled = true;
+
+                if (!folderName || !folderLocation) {
+                    showNotification('Please enter folder name and select a location', 'error');
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                try {
+                    // Create folder in local system and sync with Drive
+                    const response = await fetch('http://localhost:3000/create-sync-folder', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            folderName,
+                            folderLocation
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.error || 'Failed to create sync folder');
+                    }
+
+                    if (result.success) {
+                        // Update sync folder state
+                        selectedSyncFolderId = result.syncInfo.id;
+                        selectedSyncFolderName = folderName;
+                        selectedSyncFolderType = 'drive';
+                        isSyncFolderSelected = true;
+
+                        // Store sync folder info in localStorage
+                        const syncFolder = {
+                            name: folderName,
+                            type: 'drive',
+                            id: result.syncInfo.id,
+                            localPath: result.syncInfo.localPath,
+                            files: []
+                        };
+                        localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+
+                        // Update the current folder display
+                        updateCurrentFolderDisplay(folderName, 'Sync Folder');
+
+                        // Close dialog and show success message
+                        syncFolderDialog.classList.remove('show');
+                        showNotification('Folder created and synced successfully!', 'success');
+
+                        // Clear form fields
+                        document.getElementById('folderName').value = '';
+                        document.getElementById('folderLocation').value = '';
+
+                        // Start auto-refresh
+                        startAutoRefresh();
+
+                        // Refresh the file list
+                        await refreshDriveFiles();
+                    } else {
+                        throw new Error(result.error || 'Failed to create sync folder');
+                    }
+                } catch (error) {
+                    console.error('Error creating sync folder:', error);
+                    showNotification(`Failed to create sync folder: ${error.message}`, 'error');
+                } finally {
+                    // Reset button state
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+
+        // Handle folder upload
+        uploadFolderBtn.addEventListener('click', () => {
+            addNewMenu.classList.remove('show');
+            document.getElementById('syncLocalFolderDialog').classList.add('show');
+        });
+
+        // Handle file upload
+        uploadFileBtn.addEventListener('click', () => {
+            if (!isSyncFolderSelected) {
+                showNotification('Please select either "Sync - NewFolder" or "Sync - LocalFolder" first', 'error');
+                return;
+            }
+            addNewMenu.classList.remove('show');
+            document.getElementById('fileInput').click();
+        });
+
+        // Add event listeners for local folder sync dialog
+        document.addEventListener('DOMContentLoaded', () => {
+            const syncLocalFolderDialog = document.getElementById('syncLocalFolderDialog');
+            const syncLocalFolderClose = document.getElementById('syncLocalFolderClose');
+            const syncLocalFolderCancel = document.getElementById('syncLocalFolderCancel');
+            const syncLocalFolderForm = document.getElementById('syncLocalFolderForm');
+            const selectLocalFolderBtn = document.getElementById('selectLocalFolderBtn');
+            const localFolderLocation = document.getElementById('localFolderLocation');
+
+            // Close dialog handlers
+            syncLocalFolderClose.addEventListener('click', () => {
+                syncLocalFolderDialog.classList.remove('show');
+            });
+            syncLocalFolderCancel.addEventListener('click', () => {
+                syncLocalFolderDialog.classList.remove('show');
+            });
+
+            // Handle local folder selection
+            selectLocalFolderBtn.addEventListener('click', async () => {
+                try {
+                    const response = await fetch('http://localhost:3000/select-folder');
+                    if (!response.ok) {
+                        throw new Error('Failed to open folder selector');
+                    }
+                    const data = await response.json();
+                    if (data.path) {
+                        localFolderLocation.value = data.path;
+                    }
+                } catch (error) {
+                    console.error('Error selecting folder:', error);
+                    showNotification('Failed to select folder. Please try again.', 'error');
+                }
+            });
+
+            // Handle form submission for local folder sync
+            syncLocalFolderForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const folderPath = localFolderLocation.value;
+                if (!folderPath) {
+                    showNotification('Please select a folder to sync', 'error');
+                    return;
+                }
+                // Disable form while processing
+                const submitBtn = syncLocalFolderForm.querySelector('.sync-folder-submit');
+                const originalBtnText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+                submitBtn.disabled = true;
+                try {
+                    // Create Drive folder with the same name as local folder
+                    const folderName = folderPath.split(/[/\\]/).pop();
+                    const driveRes = await fetch('http://localhost:3000/create-drive-folder', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ folderName, parentId: 'root' })
+                    });
+                    const driveData = await driveRes.json();
+                    if (!driveRes.ok) throw new Error(driveData.error || 'Failed to create folder in Google Drive');
+                    // Set as sync folder
+                    selectedSyncFolderId = driveData.folderId;
+                    selectedSyncFolderName = folderName;
+                    selectedSyncFolderType = 'local';
+                    isSyncFolderSelected = true;
+                    // Store sync folder info in localStorage
+                    const syncFolder = {
+                        name: folderName,
+                        type: 'local',
+                        id: driveData.folderId,
+                        localPath: folderPath,
+                        files: []
+                    };
+                    localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                    // Update UI
+                    updateCurrentFolderDisplay(folderName, 'Local Sync Folder');
+                    syncLocalFolderDialog.classList.remove('show');
+                    showNotification('Local folder synced and created in Google Drive!', 'success');
+                    localFolderLocation.value = '';
+                    startAutoRefresh();
+                    setupFileWatcher(folderPath, driveData.folderId);
+                    await refreshDriveFiles();
+
+                    // --- NEW FUNCTIONALITY: Upload all files in the local folder to Google Drive ---
+                    // Helper to recursively get all files in a folder
+                    async function getAllFilesInFolder(folderPath) {
+                        return new Promise((resolve, reject) => {
+                            fetch(`http://localhost:3000/list-local-files?path=${encodeURIComponent(folderPath)}`)
+                                .then(res => res.json())
+                                .then(data => {
+                                    if (data.success && Array.isArray(data.files)) {
+                                        resolve(data.files);
+                                    } else {
+                                        reject(new Error('Failed to list local files'));
+                                    }
+                                })
+                                .catch(reject);
+                        });
+                    }
+                    // Get all files in the selected local folder
+                    const allFiles = await getAllFilesInFolder(folderPath);
+                    if (allFiles.length > 0) {
+                        // Prepare FormData for upload
+                        const formData = new FormData();
+                        for (const fileObj of allFiles) {
+                            // fileObj: { path, name, relativePath }
+                            const fileResponse = await fetch(`http://localhost:3000/read-local-file?path=${encodeURIComponent(fileObj.path)}`);
+                            const fileBlob = await fileResponse.blob();
+                            formData.append('files', fileBlob, fileObj.relativePath);
+                        }
+                        formData.append('folderName', folderName);
+                        formData.append('isFolderUpload', 'true');
+                        formData.append('parentFolderId', selectedSyncFolderId);
+                        formData.append('folderId', selectedSyncFolderId);
+                        formData.append('uploadToDrive', 'true');
+                        formData.append('localPath', folderPath);
+                        // Show progress bar
+                        showProgressBar();
+                        // Upload files
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', 'http://localhost:3000/upload', true);
+                        xhr.upload.addEventListener('progress', (event) => {
+                            if (event.lengthComputable) {
+                                updateProgress(event.loaded, event.total, `Uploading all files in ${folderName}`);
+                            }
+                        });
+                        xhr.onload = async function () {
+                            hideProgressBar();
+                            if (xhr.status === 200) {
+                                showNotification('All files uploaded to Google Drive!', 'success');
+                                await refreshDriveFiles();
+                                // Auto-unsync after upload
+                                localStorage.removeItem('syncFolder');
+                                selectedSyncFolderId = null;
+                                selectedSyncFolderName = null;
+                                selectedSyncFolderType = null;
+                                isSyncFolderSelected = false;
+                                updateCurrentFolderDisplay('No folder sync');
+                                const fileList = document.getElementById('fileList');
+                                if (fileList) {
+                                    fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                                }
+                                showNotification('Folder unsynced automatically after upload.', 'success');
+                                stopAutoRefresh();
+                            } else {
+                                showNotification('Failed to upload files to Google Drive', 'error');
+                            }
+                        };
+                        xhr.onerror = function () {
+                            hideProgressBar();
+                            showNotification('Error uploading files to Google Drive', 'error');
+                        };
+                        xhr.send(formData);
+                    }
+                    // --- END NEW FUNCTIONALITY ---
+                } catch (error) {
+                    console.error('Error syncing local folder:', error);
+                    showNotification(`Failed to sync local folder: ${error.message}`, 'error');
+                } finally {
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+
+        // Function to set up file watcher for local folder
+        async function setupFileWatcher(localPath, folderId) {
+            try {
+                // First, verify the folder exists and is accessible
+                const verifyResponse = await fetch(`http://localhost:3000/verify-folder?path=${encodeURIComponent(localPath)}`);
+                if (!verifyResponse.ok) {
+                    throw new Error('Folder is not accessible');
+                }
+
+                // Set up the file watcher
+                const response = await fetch('http://localhost:3000/setup-sync-watcher', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        localPath: localPath,
+                        syncInfo: {
+                            id: folderId,
+                            type: 'local',
+                            localPath: localPath
+                        }
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to set up file watcher');
+                }
+
+                // Store watcher status in localStorage
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder')) || {};
+                syncFolder.watcherActive = true;
+                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+
+                console.log('File watcher set up successfully');
+            } catch (error) {
+                console.error('Error setting up file watcher:', error);
+                showNotification('Warning: File watching not set up. Changes may not sync automatically.', 'warning');
+
+                // Store watcher status in localStorage
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder')) || {};
+                syncFolder.watcherActive = false;
+                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+            }
+        }
+
+        // Function to verify sync folder state
+        async function verifySyncFolderState(syncFolder) {
+            try {
+                if (syncFolder.type === 'drive') {
+                    // For Drive folders, verify existence and get latest info
+                    const response = await fetch(`http://localhost:3000/folder-name?folderId=${syncFolder.id}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Update folder name if it changed
+                        if (data.name !== syncFolder.name) {
+                            syncFolder.name = data.name;
+                        }
+                        syncFolder.notFound = false;
+                        return true;
+                    } else if (response.status === 404) {
+                        syncFolder.notFound = true;
+                        return false;
+                    }
+                } else if (syncFolder.type === 'local') {
+                    // For local folders, verify the path exists and get contents
+                    const response = await fetch(`http://localhost:3000/local-files?path=${encodeURIComponent(syncFolder.localPath)}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Update files list
+                        syncFolder.files = data;
+                        syncFolder.notFound = false;
+
+                        // If watcher is not active, try to set it up again
+                        if (!syncFolder.watcherActive) {
+                            await setupFileWatcher(syncFolder.localPath, syncFolder.id);
+                        }
+                        return true;
+                    } else {
+                        syncFolder.notFound = true;
+                        return false;
+                    }
+                }
+                return false;
+            } catch (error) {
+                console.error('Error verifying sync folder state:', error);
+                return false;
+            }
+        }
+
+        // Add sidebar functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+
+            sidebarItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // Remove active class from all items
+                    sidebarItems.forEach(i => i.classList.remove('active'));
+                    // Add active class to clicked item
+                    item.classList.add('active');
+
+                    // Handle section change
+                    handleSectionChange(item.dataset.section);
+                });
+            });
+        });
+
+        // Function to handle section changes
+        async function handleSectionChange(section) {
+            const fileList = document.getElementById('fileList');
+            if (!fileList) return;
+
+            // Update the current folder display
+            const currentFolderName = document.getElementById('currentFolderName');
+            if (currentFolderName) {
+                if (section === 'sync-folders') {
+                    const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+                    if (syncFolder && !syncFolder.notFound) {
+                        currentFolderName.textContent = syncFolder.name;
+                        isSyncFolderSelected = true;
+                        selectedSyncFolderId = syncFolder.id;
+                        selectedSyncFolderName = syncFolder.name;
+                        selectedSyncFolderType = syncFolder.type;
+                        displaySyncFolderContents();
+                        startAutoRefresh();
+                    } else {
+                        currentFolderName.textContent = 'No folder sync';
+                        isSyncFolderSelected = false;
+                        selectedSyncFolderId = null;
+                        selectedSyncFolderName = null;
+                        selectedSyncFolderType = null;
+                        fileList.innerHTML = '<p class="empty-folder">Select a sync folder first</p>';
+                        stopAutoRefresh();
+                    }
+                }
+            }
+        }
+
+        // Update fetchTrashFiles function to ensure it only shows trash files
+        async function fetchTrashFiles() {
+            const fileList = document.getElementById('fileList');
+            if (!fileList) return;
+
+            fileList.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading trash files...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3000/trash-files');
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to load trash files');
+                }
+                const files = await response.json();
+
+                if (files.length === 0) {
+                    fileList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-trash"></i>
+                            <p>Trash is empty</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                fileList.innerHTML = '';
+                files.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = `file-item ${file.isFolder ? 'folder' : 'file'}`;
+                    fileItem.dataset.fileId = file.id;
+                    fileItem.dataset.fileName = file.name;
+                    fileItem.dataset.isFolder = file.isFolder;
+
+                    const icon = file.isFolder ? 'fas fa-folder' : getFileIcon(file.mimeType);
+                    const fileName = file.name.length > 30 ? file.name.substring(0, 30) + '...' : file.name;
+
+                    if (currentDriveViewMode === 'list') {
+                        fileItem.innerHTML = `
+                            <div class="file-item-content">
+                                <div class="file-icon">
+                                    <i class="${icon}"></i>
+                                </div>
+                                <div class="file-info">
+                                    <div class="file-name" title="${file.name}">${fileName}</div>
+                                    <div class="file-meta">
+                                        ${file.isFolder ? 'Folder' : formatFileSize(file.size)}
+                                        <span class="file-date">${new Date(file.trashedTime).toLocaleString()}</span>
+                                    </div>
+                                </div>
+                                <div class="file-actions">
+                                    <button onclick="restoreFromTrash('${file.id}')" class="restore-btn" title="Restore">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                    <button onclick="deletePermanently('${file.id}')" class="delete-btn" title="Delete Permanently">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        fileItem.innerHTML = `
+                            <div class="file-icon">
+                                <i class="${icon}"></i>
+                            </div>
+                            <div class="file-name" title="${file.name}">${fileName}</div>
+                            <div class="file-actions">
+                                <button onclick="restoreFromTrash('${file.id}')" class="restore-btn" title="Restore">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button onclick="deletePermanently('${file.id}')" class="delete-btn" title="Delete Permanently">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        `;
+                    }
+                    fileList.appendChild(fileItem);
+                });
+            } catch (error) {
+                console.error('Error fetching trash files:', error);
+                fileList.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>${error.message}</p>
+                        <button onclick="fetchTrashFiles()" class="retry-button">
+                            <i class="fas fa-sync-alt"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Function to restore file from trash
+        async function restoreFromTrash(fileId) {
+            try {
+                const response = await fetch(`http://localhost:3000/restore-from-trash?fileId=${fileId}`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showNotification('File restored successfully', 'success');
+                    // Refresh the trash view
+                    await fetchTrashFiles();
+                } else {
+                    throw new Error('Failed to restore file');
+                }
+            } catch (error) {
+                console.error('Error restoring file:', error);
+                showNotification('Failed to restore file', 'error');
+            }
+        }
+
+        // Function to delete file permanently
+        async function deletePermanently(fileId) {
+            if (confirm('Are you sure you want to permanently delete this item? This action cannot be undone.')) {
+                try {
+                    const response = await fetch(`http://localhost:3000/delete-permanently?fileId=${fileId}`, {
+                        method: 'POST'
+                    });
+
+                    if (response.ok) {
+                        showNotification('File permanently deleted', 'success');
+                        // Refresh the trash view
+                        await fetchTrashFiles();
+                    } else {
+                        throw new Error('Failed to delete file permanently');
+                    }
+                } catch (error) {
+                    console.error('Error deleting file permanently:', error);
+                    showNotification('Failed to delete file permanently', 'error');
+                }
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Set sync folder section as active by default
+            const syncFolderItem = document.querySelector('.sidebar-item[data-section="sync-folders"]');
+            if (syncFolderItem) {
+                syncFolderItem.classList.add('active');
+            }
+
+            try {
+                // Check for existing sync folder
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+                if (syncFolder) {
+                    // Verify the sync folder state
+                    const isValid = await verifySyncFolderState(syncFolder);
+
+                    if (isValid) {
+                        // Update global variables
+                        selectedSyncFolderName = syncFolder.name;
+                        selectedSyncFolderType = syncFolder.type;
+                        selectedSyncFolderId = syncFolder.id;
+                        isSyncFolderSelected = true;
+
+                        // Update UI
+                        updateCurrentFolderDisplay(syncFolder.name, syncFolder.type === 'local' ? 'Local Sync Folder' : 'Sync Folder');
+
+                        // Save verified state
+                        localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+
+                        // Set up file watcher for the sync folder
+                        if (syncFolder.localPath) {
+                            try {
+                                const response = await fetch('http://localhost:3000/setup-sync-watcher', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body: JSON.stringify({
+                                        localPath: syncFolder.localPath,
+                                        syncInfo: {
+                                            id: syncFolder.id,
+                                            name: syncFolder.name,
+                                            type: syncFolder.type
+                                        }
+                                    })
+                                });
+
+                                if (!response.ok) {
+                                    throw new Error('Failed to set up file watcher');
+                                }
+
+                                console.log('File watcher set up successfully');
+                            } catch (error) {
+                                console.error('Error setting up file watcher:', error);
+                                showNotification('Warning: File watching not set up. Changes may not sync automatically.', 'warning');
+                            }
+                        }
+
+                        // Display contents and start auto-refresh
+                        displaySyncFolderContents();
+                        startAutoRefresh();
+
+                        showNotification(`Restored sync folder: ${syncFolder.name}`, 'success');
+                    } else {
+                        // Clear invalid sync folder
+                        localStorage.removeItem('syncFolder');
+                        selectedSyncFolderName = null;
+                        selectedSyncFolderType = null;
+                        selectedSyncFolderId = null;
+                        isSyncFolderSelected = false;
+                        updateCurrentFolderDisplay('No folder sync');
+                        const fileList = document.getElementById('fileList');
+                        if (fileList) {
+                            fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                        }
+                        showNotification('Previous sync folder not found. Please select a new sync folder.', 'error');
+                    }
+                } else {
+                    updateCurrentFolderDisplay('No folder sync');
+                    const fileList = document.getElementById('fileList');
+                    if (fileList) {
+                        fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error initializing sync folder:', error);
+                updateCurrentFolderDisplay('No folder sync');
+                const fileList = document.getElementById('fileList');
+                if (fileList) {
+                    fileList.innerHTML = '<p class="error-message">Error initializing sync folder. Please try refreshing the page.</p>';
+                }
+            }
+        });
+
+        // Stop auto-refresh when navigating away
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+
+        // Add these new functions for file actions
+        async function deleteFromDrive(fileId) {
+            if (!confirm('Are you sure you want to permanently delete this file from Google Drive and your synced local folder? This action cannot be undone.')) {
+                return;
+            }
+            let localDeleteSuccess = false;
+            let driveDeleteSuccess = false;
+            let localDeleteError = null;
+            let driveDeleteError = null;
+            try {
+                // 1. Delete from Google Drive
+                const driveRes = await fetch(`http://localhost:3000/delete-permanently?fileId=${fileId}`, {
+                    method: 'POST'
+                });
+                if (!driveRes.ok) {
+                    driveDeleteError = 'Failed to delete from Google Drive';
+                } else {
+                    driveDeleteSuccess = true;
+                }
+            } catch (err) {
+                driveDeleteError = err.message || 'Failed to delete from Google Drive';
+            }
+
+            // 2. Delete from local folder if present
+            try {
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+                if (syncFolder && syncFolder.localPath && Array.isArray(syncFolder.files)) {
+                    // Find the file in syncFolder.files by id
+                    const fileObj = syncFolder.files.find(f => f.id === fileId);
+                    if (fileObj) {
+                        // Determine local path
+                        let localPath = syncFolder.localPath;
+                        let filePath = fileObj.path ? fileObj.path : fileObj.name;
+                        // If fileObj.path is relative, join with localPath
+                        if (fileObj.path && !fileObj.path.startsWith('/')) {
+                            localPath = localPath.replace(/\\/g, '/').replace(/\/$/, '');
+                            filePath = filePath.replace(/^\//, '');
+                            filePath = localPath + '/' + filePath;
+                        } else {
+                            filePath = localPath + '/' + fileObj.name;
+                        }
+                        // Call local delete endpoint
+                        const fileInfoRes = await fetch(`http://localhost:3000/file-info?path=${encodeURIComponent(filePath)}`);
+                        if (fileInfoRes.ok) {
+                            const fileInfo = await fileInfoRes.json();
+                            const localRes = await fetch('http://localhost:3000/delete', {
+                                method: 'DELETE',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ path: filePath, isDirectory: fileInfo.isDirectory })
+                            });
+                            if (!localRes.ok) {
+                                localDeleteError = 'Failed to delete from local folder';
+                            } else {
+                                localDeleteSuccess = true;
+                            }
+                        } else {
+                            localDeleteError = 'Local file not found';
+                        }
+                        // Remove from syncFolder.files
+                        syncFolder.files = syncFolder.files.filter(f => f.id !== fileId);
+                        localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+                    }
+                }
+            } catch (err) {
+                localDeleteError = err.message || 'Failed to delete from local folder';
+            }
+
+            // 3. Show notifications
+            if (driveDeleteSuccess) {
+                showNotification('File permanently deleted from Google Drive', 'success');
+            } else if (driveDeleteError) {
+                showNotification(driveDeleteError, 'error');
+            }
+            if (localDeleteSuccess) {
+                showNotification('File deleted from local synced folder', 'success');
+            } else if (localDeleteError) {
+                showNotification(localDeleteError, 'warning');
+            }
+
+            // 4. Refresh the UI
+            if (document.querySelector('.sidebar-item[data-section="trash"]').classList.contains('active')) {
+                fetchTrashFiles();
+            } else {
+                refreshDriveFiles();
+            }
+        }
+
+        async function renameFile(fileId, currentName) {
+            const newName = prompt('Enter new name:', currentName);
+
+            if (newName && newName !== currentName) {
+                try {
+                    const response = await fetch(`http://localhost:3000/rename-drive`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            fileId: fileId,
+                            newName: newName
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Failed to rename file');
+                    }
+
+                    const data = await response.json();
+                    if (data.success) {
+                        showNotification('File renamed successfully', 'success');
+                        // Refresh the current view
+                        if (document.querySelector('.sidebar-item[data-section="trash"]').classList.contains('active')) {
+                            fetchTrashFiles();
+                        } else {
+                            refreshDriveFiles();
+                        }
+                    } else {
+                        throw new Error(data.error || 'Failed to rename file');
+                    }
+                } catch (error) {
+                    console.error('Error renaming file:', error);
+                    showNotification(`Failed to rename file: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        // Add this to your JavaScript section
+        document.addEventListener('DOMContentLoaded', () => {
+            // Create context menu element
+            const contextMenu = document.createElement('div');
+            contextMenu.className = 'context-menu';
+            document.body.appendChild(contextMenu);
+
+            // Handle right-click on file items
+            document.addEventListener('contextmenu', (e) => {
+                const fileItem = e.target.closest('.file-item');
+                if (fileItem) {
+                    e.preventDefault();
+                    const fileId = fileItem.dataset.fileId;
+                    const fileName = fileItem.dataset.fileName;
+                    const isFolder = fileItem.dataset.isFolder === 'true';
+
+                    // Position the context menu
+                    contextMenu.style.left = `${e.pageX}px`;
+                    contextMenu.style.top = `${e.pageY}px`;
+
+                    // Create menu items (arranged for clarity)
+                    contextMenu.innerHTML = `
+                        <div class="context-menu-item" onclick="downloadFile('${fileId}', '${fileName}')">
+                            <i class="fas fa-download"></i>
+                            <span>Download</span>
+                        </div>
+                        <div class="context-menu-item" onclick="deleteFromDrive('${fileId}')">
+                            <i class="fas fa-trash"></i>
+                            <span>Delete</span>
+                        </div>
+                        <div class="context-menu-item" onclick="window.open('https://drive.google.com/file/d/${fileId}/view', '_blank')">
+                            <i class="fas fa-external-link-alt"></i>
+                            <span>Open in Drive</span>
+                        </div>
+                    `;
+
+                    // Show the context menu
+                    contextMenu.classList.add('show');
+                }
+            });
+
+            // Hide context menu when clicking outside
+            document.addEventListener('click', () => {
+                contextMenu.classList.remove('show');
+            });
+
+            // Prevent context menu from going off-screen
+            document.addEventListener('scroll', () => {
+                contextMenu.classList.remove('show');
+            });
+        });
+
+        // Fix download function
+        async function downloadFile(fileId, fileName) {
+            try {
+                // Show progress container immediately
+                const progressContainer = document.createElement('div');
+                progressContainer.className = 'download-progress';
+                progressContainer.innerHTML = `
+                    <div class="progress-header">
+                        <div class="progress-title">
+                            <i class="fas fa-download"></i>
+                            <span>Preparing download...</span>
+                        </div>
+                        <div class="progress-controls">
+                            <span class="progress-percentage">0%</span>
+                            <span class="download-speed">0 MB/s</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-details">
+                        <span class="file-size">0 MB / 0 MB</span>
+                    </div>
+                `;
+                document.body.appendChild(progressContainer);
+
+                // Start the download
+                const response = await fetch(`http://localhost:3000/download?fileId=${fileId}`);
+
+                if (!response.ok) {
+                    throw new Error('Failed to download file');
+                }
+
+                // Update title to show actual download
+                const titleElement = progressContainer.querySelector('.progress-title span');
+                titleElement.textContent = `Downloading ${fileName}...`;
+
+                const reader = response.body.getReader();
+                const contentLength = +response.headers.get('Content-Length');
+                let receivedLength = 0;
+                let startTime = Date.now();
+                let lastUpdate = startTime;
+                let lastReceived = 0;
+
+                const chunks = [];
+                while (true) {
+                    const { done, value } = await reader.read();
+
+                    if (done) {
+                        break;
+                    }
+
+                    chunks.push(value);
+                    receivedLength += value.length;
+
+                    // Calculate download speed
+                    const currentTime = Date.now();
+                    const timeDiff = (currentTime - lastUpdate) / 1000; // in seconds
+                    if (timeDiff >= 1) { // Update every second
+                        const speed = (receivedLength - lastReceived) / timeDiff / (1024 * 1024); // MB/s
+                        const speedElement = progressContainer.querySelector('.download-speed');
+                        speedElement.textContent = `${speed.toFixed(2)} MB/s`;
+
+                        lastUpdate = currentTime;
+                        lastReceived = receivedLength;
+                    }
+
+                    // Update progress
+                    const percentage = (receivedLength / contentLength) * 100;
+                    const progressFill = progressContainer.querySelector('.progress-fill');
+                    const progressPercentage = progressContainer.querySelector('.progress-percentage');
+                    const fileSize = progressContainer.querySelector('.file-size');
+
+                    progressFill.style.width = percentage + '%';
+                    progressPercentage.textContent = Math.round(percentage) + '%';
+                    fileSize.textContent = `${formatFileSize(receivedLength)} / ${formatFileSize(contentLength)}`;
+                }
+
+                // Combine chunks and create download
+                const blob = new Blob(chunks);
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                // Update progress container to show completion
+                progressContainer.querySelector('.progress-title span').textContent = 'Download complete!';
+                progressContainer.querySelector('.progress-fill').style.width = '100%';
+                progressContainer.querySelector('.progress-percentage').textContent = '100%';
+
+                // Remove progress container after a delay
+                setTimeout(() => {
+                    progressContainer.remove();
+                }, 2000);
+
+                showNotification('File downloaded successfully', 'success');
+            } catch (error) {
+                console.error('Error downloading file:', error);
+                showNotification('Failed to download file', 'error');
+                // Remove progress container on error
+                const progressContainer = document.querySelector('.download-progress');
+                if (progressContainer) {
+                    progressContainer.remove();
+                }
+            }
+        }
+
+        // Add this to your JavaScript section
+        document.addEventListener('DOMContentLoaded', () => {
+            const selectFolderBtn = document.getElementById('selectFolderBtn');
+            const folderLocationInput = document.getElementById('folderLocation');
+
+            selectFolderBtn.addEventListener('click', async () => {
+                try {
+                    const response = await fetch('http://localhost:3000/select-folder');
+                    if (!response.ok) {
+                        throw new Error('Failed to open folder selector');
+                    }
+                    const data = await response.json();
+                    if (data.path) {
+                        folderLocationInput.value = data.path;
+                    }
+                } catch (error) {
+                    console.error('Error selecting folder:', error);
+                    showNotification('Failed to select folder. Please try again.', 'error');
+                }
+            });
+        });
+
+        // Function to display sync folders
+        function displaySyncFolders() {
+            const syncFoldersList = document.getElementById('syncFoldersList');
+            syncFoldersList.innerHTML = '';
+
+            syncFolders.forEach(folder => {
+                const folderItem = document.createElement('div');
+                folderItem.className = 'sync-folder-item';
+                if (folder.notFound) {
+                    folderItem.classList.add('not-found');
+                }
+
+                const folderIcon = document.createElement('i');
+                folderIcon.className = folder.type === 'drive' ? 'fas fa-cloud' : 'fas fa-folder';
+                folderItem.appendChild(folderIcon);
+
+                const folderName = document.createElement('span');
+                folderName.textContent = folder.name;
+                folderItem.appendChild(folderName);
+
+                if (folder.type === 'local') {
+                    const localPath = document.createElement('div');
+                    localPath.className = 'local-path';
+                    localPath.textContent = folder.localPath;
+                    folderItem.appendChild(localPath);
+                }
+
+                const actions = document.createElement('div');
+                actions.className = 'sync-folder-actions';
+
+                const viewBtn = document.createElement('button');
+                viewBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                viewBtn.title = 'View Files';
+                viewBtn.onclick = () => viewSyncFolder(folder);
+                actions.appendChild(viewBtn);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                removeBtn.title = 'Remove Sync';
+                removeBtn.onclick = () => removeSyncFolder(folder);
+                actions.appendChild(removeBtn);
+
+                folderItem.appendChild(actions);
+                syncFoldersList.appendChild(folderItem);
+            });
+        }
+
+        // Add Storage Progress Functions
+        async function updateStorageProgress() {
+            try {
+                const response = await fetch('http://localhost:3000/storage-info');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch storage info');
+                }
+
+                const data = await response.json();
+                const usedSpace = data.usedSpace;
+                const totalSpace = data.totalSpace;
+                const remainingSpace = totalSpace - usedSpace;
+                const percentage = (usedSpace / totalSpace) * 100;
+
+                // Update storage details
+                document.querySelector('.storage-used').textContent = `${formatFileSize(usedSpace)} used`;
+                document.querySelector('.storage-total').textContent = `of ${formatFileSize(totalSpace)}`;
+                document.querySelector('.storage-percentage').textContent = `${Math.round(percentage)}%`;
+                document.querySelector('.storage-remaining').textContent = `${formatFileSize(remainingSpace)} remaining`;
+
+                // Update progress bar
+                const progressFill = document.querySelector('.storage-progress-fill');
+                progressFill.style.width = `${percentage}%`;
+
+                // Add warning class if storage is above 80%
+                if (percentage > 80) {
+                    progressFill.style.background = 'linear-gradient(90deg, #ff4d4d, #ff8080)';
+                } else {
+                    progressFill.style.background = 'linear-gradient(90deg, var(--primary-color), var(--accent-color))';
+                }
+            } catch (error) {
+                console.error('Error updating storage progress:', error);
+            }
+        }
+
+        // Update storage info every 30 seconds
+        setInterval(updateStorageProgress, 30000);
+
+        // Initial update
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStorageProgress();
+        });
+
+        // Function to create new folder in current sync folder
+        async function createNewFolderInSync() {
+            if (!isSyncFolderSelected) {
+                showNotification('Please select a sync folder first', 'error');
+                return;
+            }
+
+            const folderName = prompt('Enter folder name:');
+            if (!folderName) return;
+
+            try {
+                // Show loading state
+                const loadingNotification = showNotification('Creating folder and syncing...', 'info');
+
+                // Create folder in Google Drive
+                const driveResponse = await fetch('http://localhost:3000/create-drive-folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        folderName: folderName,
+                        parentId: selectedSyncFolderId
+                    })
+                });
+
+                const driveData = await driveResponse.json();
+                if (!driveResponse.ok) {
+                    throw new Error(driveData.error || 'Failed to create folder in Google Drive');
+                }
+
+                // Get sync folder info
+                const syncFolder = JSON.parse(localStorage.getItem('syncFolder'));
+                if (!syncFolder || !syncFolder.localPath) {
+                    throw new Error('Local sync path not found');
+                }
+
+                // Create folder locally
+                const localResponse = await fetch('http://localhost:3000/create-local-folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        folderName: folderName,
+                        parentPath: syncFolder.localPath
+                    })
+                });
+
+                const localData = await localResponse.json();
+                if (!localResponse.ok) {
+                    throw new Error(localData.error || 'Failed to create local folder');
+                }
+
+                // Update sync folder contents
+                const newFolder = {
+                    name: folderName,
+                    type: 'application/vnd.google-apps.folder',
+                    id: driveData.folderId,
+                    isFolder: true,
+                    localPath: localData.localPath,
+                    modifiedTime: new Date().toISOString()
+                };
+
+                // Add to sync folder files
+                syncFolder.files = syncFolder.files || [];
+                syncFolder.files.push(newFolder);
+                localStorage.setItem('syncFolder', JSON.stringify(syncFolder));
+
+                // Refresh the view
+                await refreshDriveFiles();
+                showNotification('Folder created and synced successfully!', 'success');
+            } catch (error) {
+                console.error('Error creating folder:', error);
+                showNotification(`Failed to create folder: ${error.message}`, 'error');
+            }
+        }
+
+        // Update the selectAllFiles function
+        function selectAllFiles() {
+            const fileList = document.getElementById('fileList');
+            const fileItems = fileList.querySelectorAll('.file-item');
+
+            // Toggle selection state
+            const allSelected = Array.from(fileItems).every(item => item.classList.contains('selected'));
+
+            fileItems.forEach(item => {
+                if (allSelected) {
+                    item.classList.remove('selected');
+                } else {
+                    item.classList.add('selected');
+                }
+            });
+
+            const selectedCount = allSelected ? 0 : fileItems.length;
+            showNotification(`${selectedCount} items selected`, 'info');
+
+            // Add click handler to individual files for manual deselection
+            fileItems.forEach(item => {
+                item.addEventListener('click', function (e) {
+                    // Only handle clicks on the file item itself, not its children
+                    if (e.target === this || e.target.closest('.file-item') === this) {
+                        this.classList.toggle('selected');
+                        updateSelectionCount();
+                    }
+                });
+            });
+        }
+
+        // Add function to update selection count
+        function updateSelectionCount() {
+            const fileList = document.getElementById('fileList');
+            const selectedItems = fileList.querySelectorAll('.file-item.selected');
+            showNotification(`${selectedItems.length} items selected`, 'info');
+        }
+
+        // Add this after the existing DOMContentLoaded event listener
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileList = document.getElementById('fileList');
+
+            // Create context menu element
+            const contextMenu = document.createElement('div');
+            contextMenu.className = 'context-menu';
+            document.body.appendChild(contextMenu);
+
+            // Handle right-click on file list area
+            fileList.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+
+                // Only show menu if a sync folder is selected
+                if (!isSyncFolderSelected) {
+                    showNotification('Please select a sync folder first', 'error');
+                    return;
+                }
+
+                // Position the context menu
+                contextMenu.style.left = `${e.pageX}px`;
+                contextMenu.style.top = `${e.pageY}px`;
+
+                // No menu items for blank space (or add future options here)
+                contextMenu.innerHTML = '';
+                contextMenu.classList.remove('show');
+            });
+
+            // Handle double-click on file list area
+            fileList.addEventListener('dblclick', (e) => {
+                // Only show menu if a sync folder is selected
+                if (!isSyncFolderSelected) {
+                    showNotification('Please select a sync folder first', 'error');
+                    return;
+                }
+
+                // Check if click was directly on the file list (not on a file item)
+                if (e.target === fileList || e.target.closest('.file-list-container')) {
+                    // Position the context menu at the click location
+                    contextMenu.style.left = `${e.pageX}px`;
+                    contextMenu.style.top = `${e.pageY}px`;
+
+                    // Create menu items
+                    contextMenu.innerHTML = `
+                        <div class="context-menu-item" onclick="createNewFolderInSync()">
+                            <i class="fas fa-folder-plus"></i>
+                            <span>New Folder</span>
+                        </div>
+                        <div class="context-menu-item" onclick="selectAllFiles()">
+                            <i class="fas fa-check-square"></i>
+                            <span>Select All</span>
+                        </div>
+                    `;
+
+                    // Show the context menu
+                    contextMenu.classList.add('show');
+                }
+            });
+
+            // Hide context menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!contextMenu.contains(e.target)) {
+                    contextMenu.classList.remove('show');
+                }
+            });
+
+            // Hide context menu when scrolling
+            document.addEventListener('scroll', () => {
+                contextMenu.classList.remove('show');
+            });
+        });
+
+        // Add Unsync button in the sync-folder-info section
+        const syncFolderInfo = document.querySelector('.sync-folder-info');
+        if (syncFolderInfo && !document.getElementById('unsyncBtn')) {
+            const unsyncBtn = document.createElement('button');
+            unsyncBtn.id = 'unsyncBtn';
+            unsyncBtn.className = 'unsync-btn';
+            unsyncBtn.title = 'Unsync this folder';
+            unsyncBtn.innerHTML = '<i class="fas fa-unlink"></i>';
+            unsyncBtn.style.marginLeft = '8px';
+            syncFolderInfo.appendChild(unsyncBtn);
+
+            unsyncBtn.addEventListener('click', () => {
+                if (!isSyncFolderSelected) {
+                    showNotification('No sync folder to unsync.', 'error');
+                    return;
+                }
+                if (!confirm('Are you sure you want to unsync this folder? This will not delete any files, but will remove the sync relationship.')) {
+                    return;
+                }
+                // Remove sync info from localStorage and reset globals
+                localStorage.removeItem('syncFolder');
+                selectedSyncFolderId = null;
+                selectedSyncFolderName = null;
+                selectedSyncFolderType = null;
+                isSyncFolderSelected = false;
+                // Optionally clear watcherActive
+                // Update UI
+                updateCurrentFolderDisplay('No folder sync');
+                const fileList = document.getElementById('fileList');
+                if (fileList) {
+                    fileList.innerHTML = '<p class="empty-folder">No folder sync</p>';
+                }
+                showNotification('Folder unsynced successfully.', 'success');
+                stopAutoRefresh();
+            });
+        }
+    </script>
+</body>
+
+</html>
